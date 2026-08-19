@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-7xl mx-auto py-10 px-4">
+    <h2 class="text-2xl font-bold mb-6">Agregasi Bobot Kriteria (AHP)</h2>
+    
+    <div class="grid grid-cols-1 gap-6 mb-8">
+        <div class="bg-white p-6 shadow rounded-lg">
+            <h3 class="font-bold mb-4">Status Konsistensi Pakar</h3>
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nama Pakar</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nilai CR</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% for d in data_agregasi %}
+                    <tr>
+                        <td class="px-6 py-4">{{ d.pakar }}</td>
+                        <td class="px-6 py-4">{{ d.cr|floatformat:4 }}</td>
+                        <td class="px-6 py-4">
+                            <span class="px-2 py-1 rounded-full text-xs {% if d.status == 'Konsisten' %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
+                                {{ d.status }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if bisa_agregasi %}
+    <form method="POST" class="mb-8">
+        {% csrf_token %}
+        <button type="submit" class="bg-indigo-600 text-white px-6 py-3 rounded-lg font-bold hover:bg-indigo-700">
+            Hitung & Simpan Bobot Final
+        </button>
+    </form>
+    {% endif %}
+
+    <div class="bg-white p-6 shadow rounded-lg">
+        <h3 class="font-bold mb-4">Bobot Kriteria Saat Ini (Hasil Agregasi)</h3>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {% for k in kriteria_list %}
+            <div class="p-4 bg-gray-50 rounded border text-center">
+                <div class="text-xs text-gray-500 font-bold">{{ k.kode_kriteria }}</div>
+                <div class="text-xl font-bold text-indigo-600">{{ k.bobot_agregasi|default:0|floatformat:4 }}</div>
+                <div class="text-xs text-gray-400">{{ k.nama_kriteria }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

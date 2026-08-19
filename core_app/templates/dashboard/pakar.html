@@ -1,0 +1,103 @@
+{% extends 'base.html' %} {% block content %}
+<header class="bg-white shadow">
+  <div
+    class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8 flex justify-between items-center"
+  >
+    <h1 class="text-2xl font-bold text-gray-900">Dashboard Pakar Psikologi</h1>
+    <div class="flex items-center gap-4">
+      <span class="text-sm text-gray-600">Halo, Pakar {{ nama_pakar }}</span>
+      <a
+        href="{% url 'logout' %}"
+        class="text-sm text-red-600 hover:text-red-800 font-semibold"
+        >Logout</a
+      >
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+    <div class="bg-white rounded-lg shadow p-6 border-l-4 border-yellow-500">
+      <h2 class="text-sm font-medium text-gray-500 uppercase tracking-wider">
+        Total Kriteria Psikologis
+      </h2>
+      <p class="mt-2 text-3xl font-bold text-gray-900">
+        {{ total_kriteria }} Dimensi
+      </p>
+    </div>
+    <div class="bg-white rounded-lg shadow p-6 border-l-4 border-red-500">
+      <h2 class="text-sm font-medium text-gray-500 uppercase tracking-wider">
+        Status Input Pairwise
+      </h2>
+      <p class="mt-2 text-3xl font-bold text-gray-900">{{ status_isian }}</p>
+    </div>
+  </div>
+  <div class="mt-4">
+    <a
+      href="{% url 'input_pairwise' %}"
+      class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 font-bold transition shadow-md"
+    >
+      Mulai / Ubah Penilaian Pairwise
+    </a>
+    {% if ahp_results %}
+        {% if ahp_results.error %}
+            <div class="mt-8 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative">
+                <strong>Error Komputasi:</strong> {{ ahp_results.error }}
+            </div>
+        {% else %}
+            <div class="mt-8 bg-white shadow rounded-lg overflow-hidden border border-gray-200">
+                <div class="px-6 py-5 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
+                    <h3 class="text-lg leading-6 font-bold text-gray-900">Validasi Konsistensi AHP</h3>
+                    
+                    <span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full 
+                        {% if ahp_results.is_consistent %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
+                        CR = {{ ahp_results.cr|floatformat:4 }} 
+                        ({% if ahp_results.is_consistent %}Konsisten{% else %}Tidak Konsisten{% endif %})
+                    </span>
+                </div>
+                
+                <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="md:col-span-2 overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200 border">
+                            <thead class="bg-gray-100">
+                                <tr>
+                                    <th class="px-4 py-2 text-left text-xs font-bold text-gray-500 uppercase">Kode</th>
+                                    <th class="px-4 py-2 text-left text-xs font-bold text-gray-500 uppercase">Kriteria Psikologis</th>
+                                    <th class="px-4 py-2 text-right text-xs font-bold text-gray-500 uppercase">Bobot Prioritas (W)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                {% for kriteria, bobot in kriteria_bobot %}
+                                <tr>
+                                    <td class="px-4 py-2 text-sm text-gray-900 font-medium">{{ kriteria.kode_kriteria }}</td>
+                                    <td class="px-4 py-2 text-sm text-gray-500">{{ kriteria.nama_kriteria }}</td>
+                                    <td class="px-4 py-2 text-sm text-gray-900 text-right font-bold">{{ bobot|floatformat:4 }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="bg-blue-50 p-4 rounded-lg border border-blue-100">
+                        <h4 class="font-bold text-blue-800 border-b border-blue-200 pb-2 mb-2">Parameter Matriks</h4>
+                        <ul class="text-sm text-blue-900 space-y-2">
+                            <li class="flex justify-between"><span>Lambda Max (λ):</span> <strong>{{ ahp_results.lambda_max|floatformat:4 }}</strong></li>
+                            <li class="flex justify-between"><span>Consistency Index (CI):</span> <strong>{{ ahp_results.ci|floatformat:4 }}</strong></li>
+                            <li class="flex justify-between"><span>Random Index (RI):</span> <strong>1.41</strong></li>
+                            <li class="flex justify-between pt-2 border-t border-blue-200 mt-2">
+                                <span>Status:</span> 
+                                {% if ahp_results.is_consistent %}
+                                    <strong class="text-green-600">Dapat Diterima</strong>
+                                {% else %}
+                                    <strong class="text-red-600">Revisi Diperlukan</strong>
+                                {% endif %}
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    {% endif %}
+  </div>
+</main>
+{% endblock content %}

@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-7xl mx-auto py-10 px-4">
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold text-gray-800">Hasil Peringkat Kesiapan Psikologis (TOPSIS)</h2>
+        
+        <div class="flex gap-3">
+            <a href="{% url 'export_csv' %}" class="bg-green-600 text-white px-4 py-2 rounded shadow hover:bg-green-700 font-bold transition flex items-center">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                Unduh CSV
+            </a>
+            <a href="{% url 'dashboard_admin' %}" class="bg-gray-200 text-gray-700 px-4 py-2 rounded shadow hover:bg-gray-300 font-semibold transition">
+                Kembali ke Dasbor
+            </a>
+        </div>
+    </div>
+
+    <div class="bg-white shadow rounded-lg overflow-hidden border border-gray-200">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-indigo-50">
+                <tr>
+                    <th class="px-6 py-3 text-center text-xs font-bold text-gray-600 uppercase">Peringkat</th>
+                    <th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase">Kode - Nama Kandidat</th>
+                    <th class="px-6 py-3 text-center text-xs font-bold text-gray-600 uppercase">Jarak D+</th>
+                    <th class="px-6 py-3 text-center text-xs font-bold text-gray-600 uppercase">Jarak D-</th>
+                    <th class="px-6 py-3 text-center text-xs font-bold text-gray-600 uppercase">Nilai Kedekatan Relatif (CCi)</th>
+                    <th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase">Status Kelayakan</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+                {% for hasil in daftar_hasil %}
+                <tr class="{% if hasil.peringkat <= 3 %}bg-yellow-50{% endif %} hover:bg-gray-50">
+                    <td class="px-6 py-4 text-center font-bold text-gray-900">{{ hasil.peringkat }}</td>
+                    <td class="px-6 py-4 font-semibold text-gray-700">{{ hasil.id_cpmi.kode_cpmi }} - {{ hasil.id_cpmi.nama_lengkap }}</td>
+                    <td class="px-6 py-4 text-center text-sm text-gray-500">{{ hasil.jarak_positif|floatformat:4 }}</td>
+                    <td class="px-6 py-4 text-center text-sm text-gray-500">{{ hasil.jarak_negatif|floatformat:4 }}</td>
+                    <td class="px-6 py-4 text-center font-bold text-indigo-600">{{ hasil.nilai_preferensi|floatformat:4 }}</td>
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-bold 
+                            {% if hasil.status_kesiapan == 'Siap' %}
+                                bg-emerald-100 text-emerald-800
+                            {% elif hasil.status_kesiapan == 'Cukup Siap' %}
+                                bg-amber-100 text-amber-800
+                            {% else %}
+                                bg-rose-100 text-rose-800
+                            {% endif %}">
+                            {{ hasil.status_kesiapan }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="px-6 py-4 text-center text-gray-500">Belum ada komputasi. Silakan jalankan eksekusi TOPSIS.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock content %}

@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-6xl mx-auto w-full">
+    
+    <div class="mb-8">
+        <h1 class="text-3xl font-extrabold text-slate-800 tracking-tight">Rekomendasi Program Intervensi</h1>
+        <p class="text-slate-500 mt-2">Daftar program pelatihan spesifik yang direkomendasikan berdasarkan profil kelemahan psikometrik kandidat (Skor &lt; 3.5).</p>
+    </div>
+
+    <div class="alert shadow-sm bg-blue-50 border-l-4 border-blue-500 rounded-none mb-8">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="stroke-blue-600 shrink-0 w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <div>
+            <h3 class="font-bold text-blue-800 text-sm">Informasi Sistem</h3>
+            <div class="text-xs text-blue-700">Hanya menampilkan kandidat dengan status kelayakan <strong>"Cukup Siap"</strong> atau <strong>"Perlu Pelatihan Khusus"</strong>.</div>
+        </div>
+    </div>
+
+    <div class="space-y-4 pb-12">
+        {% for item in data_rekomendasi %}
+        <div class="collapse collapse-arrow bg-white shadow-sm border border-slate-200">
+            <input type="checkbox" /> 
+            
+            <div class="collapse-title text-xl font-medium flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-6">
+                <div>
+                    <span class="font-bold text-slate-800">{{ item.cpmi.kode_cpmi }} - {{ item.cpmi.nama_lengkap }}</span>
+                </div>
+                <div>
+                    <span class="badge border-none font-bold px-3 py-3 
+                        {% if item.status == 'Cukup Siap' %} bg-amber-100 text-amber-800 
+                        {% else %} bg-rose-100 text-rose-800 {% endif %}">
+                        {{ item.status }}
+                    </span>
+                </div>
+            </div>
+            
+            <div class="collapse-content px-6 bg-slate-50 border-t border-slate-100">
+                <div class="py-4">
+                    <h4 class="text-sm font-bold text-slate-600 uppercase tracking-wide mb-3">Profil Kelemahan & Tindak Lanjut</h4>
+                    <div class="overflow-x-auto">
+                        <table class="table table-sm w-full bg-white border border-slate-200 rounded-lg">
+                            <thead class="bg-slate-100 text-slate-700">
+                                <tr>
+                                    <th>Aspek Psikologis (Kriteria)</th>
+                                    <th class="text-center">Skor Mentah</th>
+                                    <th>Rekomendasi Program Pelatihan / Intervensi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for lemah in item.kelemahan %}
+                                <tr>
+                                    <td class="font-medium text-slate-800">{{ lemah.kriteria }}</td>
+                                    <td class="text-center">
+                                        <span class="text-rose-600 font-bold bg-rose-50 px-2 py-1 rounded">{{ lemah.skor }}</span>
+                                    </td>
+                                    <td class="font-semibold text-blue-700">
+                                        <div class="flex items-center gap-2">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>
+                                            {{ lemah.program }}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-16 bg-white shadow-sm border border-slate-200 rounded-xl">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto text-slate-300 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <h3 class="text-lg font-bold text-slate-600">Tidak Ada Rekomendasi</h3>
+            <p class="text-slate-500">Semua kandidat saat ini berstatus "Siap" atau data perhitungan belum dilakukan.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

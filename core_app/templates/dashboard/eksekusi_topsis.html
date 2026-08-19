@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-4xl mx-auto py-12 px-4">
+    <div class="bg-white p-8 rounded-xl shadow-lg border border-gray-100">
+        <h2 class="text-2xl font-bold text-gray-800 mb-4">Konfirmasi Eksekusi Perangkingan</h2>
+        <p class="text-gray-600 mb-8">Sistem akan menghitung nilai kedekatan relatif (CCi) untuk <strong>{{ total_kandidat }} kandidat</strong> menggunakan <strong>{{ total_kriteria }} kriteria</strong> psikologis berdasarkan bobot agregasi pakar yang telah disimpan.</p>
+
+        <div class="bg-indigo-50 border-l-4 border-indigo-500 p-4 mb-8">
+            <div class="flex">
+                <div class="ml-3">
+                    <p class="text-sm text-indigo-700">
+                        Pastikan data skor CPMI sudah diimpor secara lengkap sebelum menjalankan proses ini.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="flex items-center justify-between">
+                <a href="{% url 'dashboard_admin' %}" class="text-gray-500 hover:text-gray-700 font-medium">Batal</a>
+                <button type="submit" class="bg-indigo-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-indigo-700 shadow-lg transform transition hover:-translate-y-1">
+                    Jalankan Algoritma TOPSIS
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
