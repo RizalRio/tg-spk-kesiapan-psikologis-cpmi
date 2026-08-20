@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- HEADER CARD -->
+    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2 text-[#07182c] font-black text-xl">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-[#2476db]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
+                </svg>
+                Analisis Sensitivitas AHP-TOPSIS
+            </div>
+            <p class="text-xs text-slate-500 mt-1">
+                Pengujian ketahanan dan stabilitas perankingan TOPSIS terhadap variasi persentase bobot kriteria AHP.
+            </p>
+        </div>
+
+        <!-- Criterion Selector Form -->
+        <form method="GET" action="{% url 'analisis_sensitivitas' %}" class="flex items-center gap-3">
+            <label class="text-xs font-bold text-slate-600 uppercase tracking-wider">Kriteria Target:</label>
+            <select name="kriteria_idx" onchange="this.form.submit()" class="select select-bordered select-sm bg-slate-50 border-slate-300 font-semibold text-slate-800 focus:border-[#2476db] rounded-xl">
+                {% for k in kriteria_list %}
+                    <option value="{{ forloop.counter0 }}" {% if forloop.counter0 == target_idx %}selected{% endif %}>
+                        {{ k.kode_kriteria }} - {{ k.nama_kriteria }} ({{ k.bobot_agregasi|floatformat:4 }})
+                    </option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+
+    <!-- BENTO GRID METRICS -->
+    <div class="bento-grid">
+        
+        <!-- CARD 1: Kriteria Terpilih (Col 4) -->
+        <div class="col-span-12 md:col-span-4 bento-card p-6 flex items-center justify-between">
+            <div class="space-y-1">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Kriteria Terpilih</span>
+                <h4 class="text-lg font-black text-[#07182c]">{{ target_kriteria.kode_kriteria }} - {{ target_kriteria.nama_kriteria }}</h4>
+                <span class="text-xs text-[#2476db] font-bold">Bobot Base: {{ target_kriteria.bobot_agregasi|floatformat:4 }}</span>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#e9f1fb] text-[#1d5faf]">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+            </div>
+        </div>
+
+        <!-- CARD 2: Total Skenario (Col 4) -->
+        <div class="col-span-12 md:col-span-4 bento-card p-6 flex items-center justify-between">
+            <div class="space-y-1">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Total Skenario Uji</span>
+                <div class="text-2xl font-black text-[#07182c]">{{ result.scenarios|length }} Skenario</div>
+                <span class="text-xs text-slate-500 font-medium">Rentang: -50% s.d. +50%</span>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#f0f5ef] text-[#557e4e]">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            </div>
+        </div>
+
+        <!-- CARD 3: Korelasi Spearman Min (Col 4) -->
+        <div class="col-span-12 md:col-span-4 bento-card p-6 flex items-center justify-between">
+            <div class="space-y-1">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Korelasi Spearman (Min &rho;)</span>
+                <div class="text-2xl font-black text-[#07182c]">
+                    {% for s in result.scenarios %}
+                        {% if forloop.first %}{{ s.spearman_rho }}{% endif %}
+                    {% endfor %}
+                </div>
+                <span class="text-xs text-[#557e4e] font-bold">Stabilitas Perankingan Tinggi (&rho; &ge; 0.90)</span>
+            </div>
+            <div class="p-4 rounded-2xl bg-amber-50 text-amber-700">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
+            </div>
+        </div>
+
+        <!-- VISUAL CHART BENTO CARD (Col 12) -->
+        <div class="col-span-12 bento-card p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <h3 class="text-base font-extrabold text-[#07182c]">Grafik Trajektori Pergerakan Peringkat Kandidat</h3>
+                <span class="text-xs text-slate-400 font-medium">*Sumbu Y terbalik: Rank 1 teratas</span>
+            </div>
+            <div class="w-full h-80 relative">
+                <canvas id="sensitivityChart"></canvas>
+            </div>
+        </div>
+
+        <!-- DETAIL SCENARIO TABLE BENTO CARD (Col 12) -->
+        <div class="col-span-12 bento-card p-6 space-y-4">
+            <div class="border-b border-slate-200 pb-3">
+                <h3 class="text-base font-extrabold text-[#07182c]">Tabel Rincian Perankingan per Skenario Variasi</h3>
+                <p class="text-xs text-slate-500">Nilai preferensi (CC<sub>i</sub>) dan posisi perankingan kandidat saat bobot kriteria {{ target_kriteria.kode_kriteria }} bervariasi.</p>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+                <table class="table table-zebra w-full text-left">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700 text-xs uppercase tracking-wider">
+                            <th class="py-3 px-4">Skenario Variasi</th>
+                            <th class="py-3 px-4">Bobot (W'<sub>k</sub>)</th>
+                            <th class="py-3 px-4">Spearman (&rho;)</th>
+                            <th class="py-3 px-4">Status Stabilitas</th>
+                            <th class="py-3 px-4">Urutan Peringkat Kandidat</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-xs font-medium text-slate-800">
+                        {% for scen in result.scenarios %}
+                        <tr class="{% if scen.delta_percent == 0.0 %}bg-[#e9f1fb]/70 font-semibold{% endif %}">
+                            <td class="py-3 px-4">
+                                {% if scen.delta_percent == 0.0 %}
+                                    <span class="badge bg-[#2476db] text-white border-none font-bold">Base (0%)</span>
+                                {% else %}
+                                    <span class="font-bold text-slate-700">{% if scen.delta_percent > 0 %}+{% endif %}{{ scen.delta_percent|stringformat:".0%" }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-3 px-4 font-mono font-bold text-[#154784]">{{ scen.target_weight|floatformat:4 }}</td>
+                            <td class="py-3 px-4 font-mono font-bold">{{ scen.spearman_rho }}</td>
+                            <td class="py-3 px-4">
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-{{ scen.status_color }}-100 text-{{ scen.status_color }}-800">
+                                    {{ scen.status_stabilitas }}
+                                </span>
+                            </td>
+                            <td class="py-3 px-4">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    {% for item in scen.data_ranking %}
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs border border-slate-200 bg-white shadow-xs">
+                                            <span class="font-black text-[#154784]">#{{ forloop.counter }}</span>
+                                            <span class="text-slate-700 font-bold">{{ item.kode }}</span>
+                                            <span class="text-slate-400 font-mono text-[10px]">({{ item.cc_i|floatformat:3 }})</span>
+                                        </span>
+                                        {% if not forloop.last %}<span class="text-slate-300 text-xs">→</span>{% endif %}
+                                    {% endfor %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const ctx = document.getElementById('sensitivityChart').getContext('2d');
+        const scenarioLabels = {{ scenario_labels|safe }};
+        const datasets = {{ chart_datasets|safe }};
+
+        new Chart(ctx, {
+            type: 'line',
+            data: { labels: scenarioLabels, datasets: datasets },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                scales: {
+                    y: { reverse: true, ticks: { precision: 0, stepSize: 1 }, title: { display: true, text: 'Posisi Peringkat' } },
+                    x: { title: { display: true, text: 'Skenario Variasi Bobot Kriteria' } }
+                },
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+                }
+            }
+        });
+    });
+</script>
+{% endblock content %}

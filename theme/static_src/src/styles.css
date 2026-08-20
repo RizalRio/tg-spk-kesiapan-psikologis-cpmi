@@ -1,11 +1,151 @@
 @import "tailwindcss";
 @plugin "daisyui";
 
-/**
-  * A catch-all path to Django template files, JavaScript, and Python files
-  * that contain Tailwind CSS classes and will be scanned by Tailwind to generate the final CSS file.
-  *
-  * If your final CSS file is not being updated after code changes, you may want to broaden or narrow
-  * the scope of this path.
-  */
 @source "../../../**/*.{html,py,js}";
+
+:root {
+  /* Regal Navy */
+  --color-regal-navy-50: #e9f2fb;
+  --color-regal-navy-100: #d3e4f8;
+  --color-regal-navy-200: #a7caf1;
+  --color-regal-navy-300: #7bafea;
+  --color-regal-navy-400: #5094e2;
+  --color-regal-navy-500: #2479db;
+  --color-regal-navy-600: #1d61af;
+  --color-regal-navy-700: #154984;
+  --color-regal-navy-800: #0e3158;
+  --color-regal-navy-900: #07182c;
+  --color-regal-navy-950: #05111f;
+
+  /* Oxford Navy */
+  --color-oxford-navy-50: #eaf1fb;
+  --color-oxford-navy-100: #d5e3f6;
+  --color-oxford-navy-200: #aac6ee;
+  --color-oxford-navy-300: #80aae5;
+  --color-oxford-navy-400: #568edc;
+  --color-oxford-navy-500: #2b71d4;
+  --color-oxford-navy-600: #235ba9;
+  --color-oxford-navy-700: #1a447f;
+  --color-oxford-navy-800: #112d55;
+  --color-oxford-navy-900: #09172a;
+  --color-oxford-navy-950: #06101e;
+
+  /* Prussian Blue */
+  --color-prussian-blue-50: #e9f1fb;
+  --color-prussian-blue-100: #d3e4f8;
+  --color-prussian-blue-200: #a7c8f1;
+  --color-prussian-blue-300: #7badea;
+  --color-prussian-blue-400: #5092e2;
+  --color-prussian-blue-500: #2476db;
+  --color-prussian-blue-600: #1d5faf;
+  --color-prussian-blue-700: #154784;
+  --color-prussian-blue-800: #0e2f58;
+  --color-prussian-blue-900: #07182c;
+  --color-prussian-blue-950: #05111f;
+
+  /* Powder Blue */
+  --color-powder-blue-50: #eef2f6;
+  --color-powder-blue-100: #dde6ee;
+  --color-powder-blue-200: #bccddc;
+  --color-powder-blue-300: #9ab3cb;
+  --color-powder-blue-400: #789aba;
+  --color-powder-blue-500: #5781a8;
+  --color-powder-blue-600: #456787;
+  --color-powder-blue-700: #344d65;
+  --color-powder-blue-800: #233443;
+  --color-powder-blue-900: #111a22;
+  --color-powder-blue-950: #0c1218;
+
+  /* Mint Cream */
+  --color-mint-cream-50: #f0f5ef;
+  --color-mint-cream-100: #e1ecdf;
+  --color-mint-cream-200: #c3d8c0;
+  --color-mint-cream-300: #a6c5a0;
+  --color-mint-cream-400: #88b181;
+  --color-mint-cream-500: #6a9e61;
+  --color-mint-cream-600: #557e4e;
+  --color-mint-cream-700: #405f3a;
+  --color-mint-cream-800: #2a3f27;
+  --color-mint-cream-900: #152013;
+  --color-mint-cream-950: #0f160e;
+}
+
+/* Custom Utilities for Bento & Glassmorphic Components */
+.bg-regal-navy-900 { background-color: var(--color-regal-navy-900); }
+.bg-regal-navy-950 { background-color: var(--color-regal-navy-950); }
+.bg-regal-navy-800 { background-color: var(--color-regal-navy-800); }
+.bg-regal-navy-50 { background-color: var(--color-regal-navy-50); }
+
+.bg-oxford-navy-900 { background-color: var(--color-oxford-navy-900); }
+.bg-oxford-navy-950 { background-color: var(--color-oxford-navy-950); }
+.bg-oxford-navy-800 { background-color: var(--color-oxford-navy-800); }
+
+.bg-prussian-blue-500 { background-color: var(--color-prussian-blue-500); }
+.bg-prussian-blue-600 { background-color: var(--color-prussian-blue-600); }
+.bg-prussian-blue-700 { background-color: var(--color-prussian-blue-700); }
+.bg-prussian-blue-50 { background-color: var(--color-prussian-blue-50); }
+
+.text-prussian-blue-500 { color: var(--color-prussian-blue-500); }
+.text-prussian-blue-600 { color: var(--color-prussian-blue-600); }
+.text-prussian-blue-700 { color: var(--color-prussian-blue-700); }
+
+.text-powder-blue-400 { color: var(--color-powder-blue-400); }
+.text-powder-blue-500 { color: var(--color-powder-blue-500); }
+.text-powder-blue-600 { color: var(--color-powder-blue-600); }
+.text-powder-blue-700 { color: var(--color-powder-blue-700); }
+
+.bg-powder-blue-50 { background-color: var(--color-powder-blue-50); }
+.bg-powder-blue-100 { background-color: var(--color-powder-blue-100); }
+.border-powder-blue-200 { border-color: var(--color-powder-blue-200); }
+.border-powder-blue-300 { border-color: var(--color-powder-blue-300); }
+
+.bg-mint-cream-50 { background-color: var(--color-mint-cream-50); }
+.bg-mint-cream-100 { background-color: var(--color-mint-cream-100); }
+.bg-mint-cream-500 { background-color: var(--color-mint-cream-500); }
+.bg-mint-cream-600 { background-color: var(--color-mint-cream-600); }
+.text-mint-cream-600 { color: var(--color-mint-cream-600); }
+.text-mint-cream-700 { color: var(--color-mint-cream-700); }
+.border-mint-cream-300 { border-color: var(--color-mint-cream-300); }
+
+/* Bento Grid System */
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.bento-card {
+  background-color: #ffffff;
+  border-radius: 1.25rem;
+  border: 1px solid var(--color-powder-blue-200);
+  box-shadow: 0 4px 20px -2px rgba(9, 23, 42, 0.05);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bento-card:hover {
+  box-shadow: 0 10px 30px -4px rgba(9, 23, 42, 0.1);
+  transform: translateY(-2px);
+}
+
+.bento-card-dark {
+  background: linear-gradient(145deg, var(--color-oxford-navy-900), var(--color-regal-navy-950));
+  border: 1px solid rgba(170, 198, 238, 0.15);
+  color: #ffffff;
+  border-radius: 1.25rem;
+  box-shadow: 0 10px 30px -5px rgba(5, 17, 31, 0.3);
+}
+
+/* Glassmorphic Panel */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(221, 230, 238, 0.8);
+}
+
+.glass-panel-dark {
+  background: rgba(9, 23, 42, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(80, 148, 226, 0.2);
+}

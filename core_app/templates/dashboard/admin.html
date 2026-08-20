@@ -1,169 +1,228 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="w-full">
-    
-    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-        <div>
-            <h1 class="text-3xl font-extrabold text-slate-800 tracking-tight">Dashboard P3MI</h1>
-            <p class="text-slate-500 mt-1">Ringkasan operasional data kandidat dan mesin SPK</p>
-        </div>
-        
-        <div class="flex gap-2">
-            <a href="{% url 'import_cpmi' %}" class="btn btn-sm bg-white border border-blue-200 text-blue-700 hover:bg-blue-50 shadow-sm">
-                + Tambah Kandidat
-            </a>
+<div class="space-y-6">
+
+    <!-- WELCOME BENTO BANNER (Dark Gradient Regal/Oxford Navy) -->
+    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#09172a] via-[#07182c] to-[#0e3158] border border-[#789aba]/20 p-6 md:p-8 text-white shadow-xl">
+        <!-- Ambient Blur Blob -->
+        <div class="absolute -top-24 -right-24 w-80 h-80 bg-[#2476db]/20 rounded-full blur-3xl"></div>
+
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="space-y-2">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#2476db]/20 border border-[#2476db]/30 text-[#7badea] text-xs font-extrabold uppercase tracking-wider">
+                    <span class="w-2 h-2 rounded-full bg-[#6a9e61]"></span>
+                    Panel Dashboard Utama
+                </div>
+                <h1 class="text-2xl md:text-3xl font-black tracking-tight text-white">
+                    Selamat Datang, {{ nama_admin }}
+                </h1>
+                <p class="text-xs md:text-sm text-[#bccddc] max-w-2xl leading-relaxed">
+                    Sistem Pendukung Keputusan Kesiapan Psikologis CPMI berbasis integrasi <b>AHP Multi-Pakar</b> dan <b>TOPSIS Ranking Engine</b>.
+                </p>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <a href="{% url 'import_cpmi' %}" class="btn border-none bg-gradient-to-r from-[#1d5faf] to-[#2476db] hover:from-[#154784] hover:to-[#1d5faf] text-white font-bold rounded-xl shadow-lg shadow-[#2476db]/30 text-xs">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+                    Import CPMI
+                </a>
+                <a href="{% url 'eksekusi_topsis' %}" class="btn border-none bg-white text-[#07182c] hover:bg-slate-100 font-bold rounded-xl shadow-md text-xs">
+                    Proses Pemilihan
+                </a>
+            </div>
         </div>
     </div>
 
-    <div class="stats stats-vertical lg:stats-horizontal shadow-sm border border-slate-200 w-full mb-8 bg-white">
-        <div class="stat">
-            <div class="stat-figure text-blue-600">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block w-8 h-8 stroke-current"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-            </div>
-            <div class="stat-title text-slate-500 font-medium tracking-wide">Total Kandidat</div>
-            <div class="stat-value text-blue-700">{{ total_cpmi }}</div>
-            <div class="stat-desc font-semibold text-blue-600/70 mt-1">Berkas terekam di sistem</div>
-        </div>
+    <!-- MAIN BENTO GRID LAYOUT -->
+    <div class="bento-grid">
         
-        <div class="stat border-l border-slate-100">
-            <div class="stat-figure text-indigo-500">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block w-8 h-8 stroke-current"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+        <!-- KPI 1: Total CPMI (Col 4) -->
+        <div class="col-span-12 md:col-span-4 bento-card p-6 flex items-center justify-between">
+            <div class="space-y-1">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Total Kandidat CPMI</span>
+                <div class="text-3xl font-black text-[#07182c]">{{ total_cpmi }}</div>
+                <span class="text-[11px] font-semibold text-[#2476db]">Terdaftar di Database</span>
             </div>
-            <div class="stat-title text-slate-500 font-medium tracking-wide">Total Pengguna</div>
-            <div class="stat-value text-indigo-600">{{ total_user }}</div>
-            <div class="stat-desc mt-1">Akun Pakar & Admin</div>
-        </div>
-        
-        <div class="stat border-l border-slate-100">
-            <div class="stat-figure text-emerald-500">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block w-8 h-8 stroke-current"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            </div>
-            <div class="stat-title text-slate-500 font-medium tracking-wide">Status Mesin SPK</div>
-            <div class="stat-value text-emerald-500 text-3xl mt-1">Standby</div>
-            <div class="stat-desc text-emerald-600 font-semibold mt-1">AHP & TOPSIS Aktif</div>
-        </div>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
-        <div class="lg:col-span-2 card bg-white shadow-sm border border-slate-200">
-            <div class="card-body p-0">
-                <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50 rounded-t-2xl">
-                    <h2 class="font-bold text-slate-700 text-lg m-0">Tabel Cuplikan Basis Data CPMI</h2>
-                </div>
-                <div class="overflow-x-auto w-full">
-                    <table class="table table-zebra w-full text-sm">
-                        <thead class="bg-blue-800 text-white">
-                            <tr>
-                                <th class="font-semibold tracking-wide py-4 rounded-tl-none">Kode PMI</th>
-                                <th class="font-semibold tracking-wide py-4">Nama Lengkap</th>
-                                <th class="font-semibold tracking-wide py-4 rounded-tr-none">Jenis Kelamin</th>
-                            </tr>
-                        </thead>
-                        <tbody class="text-slate-700">
-                            {% for cpmi in daftar_cpmi %}
-                            <tr class="hover:bg-blue-50/50 transition">
-                                <td class="font-bold border-b border-slate-100">{{ cpmi.kode_cpmi }}</td>
-                                <td class="border-b border-slate-100">{{ cpmi.nama_lengkap }}</td>
-                                <td class="border-b border-slate-100">
-                                    <span class="badge border-none font-bold px-3 py-3 shadow-sm {% if cpmi.jenis_kelamin == 'L' %}bg-blue-100 text-blue-700{% else %}bg-pink-100 text-pink-700{% endif %}">
-                                        {% if cpmi.jenis_kelamin == 'L' %} Laki-laki {% else %} Perempuan {% endif %}
-                                    </span>
-                                </td>
-                            </tr>
-                            {% empty %}
-                            <tr>
-                                <td colspan="3" class="text-center py-16">
-                                    <p class="font-semibold text-lg text-slate-500">Tabel Kosong</p>
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
+            <div class="p-4 rounded-2xl bg-[#e9f1fb] text-[#1d5faf] border border-[#a7c8f1]">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
             </div>
         </div>
 
-        <div class="card bg-white shadow-sm border border-slate-200">
-            <div class="card-body p-6">
-                <h2 class="font-bold text-slate-700 text-lg mb-4 text-center">Sebaran Status Kelayakan</h2>
-                
-                {% if is_calculated %}
-                <div class="relative w-full h-64 flex justify-center items-center">
-                    <canvas id="statusChart"></canvas>
-                </div>
-                <div class="mt-6 space-y-2 text-sm">
-                    <div class="flex justify-between items-center"><span class="flex items-center"><span class="w-3 h-3 rounded-full bg-emerald-500 mr-2"></span>Siap</span><span class="font-bold text-slate-700">{{ jml_siap }}</span></div>
-                    <div class="flex justify-between items-center"><span class="flex items-center"><span class="w-3 h-3 rounded-full bg-amber-500 mr-2"></span>Cukup Siap</span><span class="font-bold text-slate-700">{{ jml_cukup }}</span></div>
-                    <div class="flex justify-between items-center"><span class="flex items-center"><span class="w-3 h-3 rounded-full bg-rose-500 mr-2"></span>Perlu Pelatihan</span><span class="font-bold text-slate-700">{{ jml_kurang }}</span></div>
-                </div>
-                {% else %}
-                <div class="flex flex-col items-center justify-center h-full text-slate-400 py-10">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mb-2 opacity-30" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" /></svg>
-                    <p class="text-sm text-center">Data grafik belum tersedia.<br>Lakukan komputasi TOPSIS.</p>
-                </div>
-                {% endif %}
+        <!-- KPI 2: Total User Accounts (Col 4) -->
+        <div class="col-span-12 md:col-span-4 bento-card p-6 flex items-center justify-between">
+            <div class="space-y-1">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Total Pengguna Terdaftar</span>
+                <div class="text-3xl font-black text-[#07182c]">{{ total_user }}</div>
+                <span class="text-[11px] font-semibold text-[#557e4e]">Admin & Pakar Psikolog</span>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#f0f5ef] text-[#557e4e] border border-[#c3d8c0]">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
             </div>
         </div>
-        
+
+        <!-- KPI 3: Status Komputasi TOPSIS (Col 4) -->
+        <div class="col-span-12 md:col-span-4 bento-card p-6 flex items-center justify-between">
+            <div class="space-y-1">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Status Komputasi TOPSIS</span>
+                <div class="text-xl font-black text-[#07182c]">
+                    {% if is_calculated %}
+                        <span class="text-[#557e4e] flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#6a9e61]"></span>
+                            Terperingkat
+                        </span>
+                    {% else %}
+                        <span class="text-amber-600 flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                            Belum Dihitung
+                        </span>
+                    {% endif %}
+                </div>
+                <span class="text-[11px] font-semibold text-slate-500">Hasil Pemilihan Terkini</span>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#eef2f6] text-[#344d65] border border-[#bccddc]">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" /></svg>
+            </div>
+        </div>
+
+        <!-- READINESS DISTRIBUTION CARD (Col 8) -->
+        <div class="col-span-12 lg:col-span-8 bento-card p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-extrabold text-[#07182c]">Distribusi Kesiapan Psikologis CPMI</h3>
+                    <p class="text-xs text-slate-500">Hasil pemetaan kelayakan kandidat berdasarkan nilai preferensi (CC<sub>i</sub>)</p>
+                </div>
+                <a href="{% url 'hasil_topsis' %}" class="text-xs font-bold text-[#2476db] hover:underline flex items-center gap-1">
+                    Lihat Hasil Detail
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                <!-- Status Siap Card -->
+                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
+                    <div class="flex items-center justify-between text-emerald-800 font-bold text-xs">
+                        <span>SIAP (CC<sub>i</sub> &ge; 0.60)</span>
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    </div>
+                    <div class="text-2xl font-black text-emerald-900">{{ jml_siap }} <span class="text-xs font-medium text-emerald-700">Kandidat</span></div>
+                    <div class="w-full bg-emerald-200 h-1.5 rounded-full overflow-hidden">
+                        <div class="bg-emerald-600 h-full" style="width: {% if total_cpmi %}{% widthratio jml_siap total_cpmi 100 %}{% else %}0{% endif %}%;"></div>
+                    </div>
+                </div>
+
+                <!-- Status Cukup Siap Card -->
+                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
+                    <div class="flex items-center justify-between text-amber-800 font-bold text-xs">
+                        <span>CUKUP SIAP (0.40 - 0.59)</span>
+                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                    </div>
+                    <div class="text-2xl font-black text-amber-900">{{ jml_cukup }} <span class="text-xs font-medium text-amber-700">Kandidat</span></div>
+                    <div class="w-full bg-amber-200 h-1.5 rounded-full overflow-hidden">
+                        <div class="bg-amber-600 h-full" style="width: {% if total_cpmi %}{% widthratio jml_cukup total_cpmi 100 %}{% else %}0{% endif %}%;"></div>
+                    </div>
+                </div>
+
+                <!-- Status Perlu Pelatihan Card -->
+                <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 space-y-2">
+                    <div class="flex items-center justify-between text-rose-800 font-bold text-xs">
+                        <span>PERLU PELATIHAN (CC<sub>i</sub> &lt; 0.40)</span>
+                        <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                    </div>
+                    <div class="text-2xl font-black text-rose-900">{{ jml_kurang }} <span class="text-xs font-medium text-rose-700">Kandidat</span></div>
+                    <div class="w-full bg-rose-200 h-1.5 rounded-full overflow-hidden">
+                        <div class="bg-rose-600 h-full" style="width: {% if total_cpmi %}{% widthratio jml_kurang total_cpmi 100 %}{% else %}0{% endif %}%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- QUICK ACTIONS BENTO CARD (Col 4) -->
+        <div class="col-span-12 lg:col-span-4 bento-card p-6 space-y-4">
+            <h3 class="text-base font-extrabold text-[#07182c]">Aksi Cepat Sistem</h3>
+            <div class="space-y-2 text-xs font-bold">
+                <a href="{% url 'agregasi_ahp' %}" class="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-[#e9f1fb] text-slate-800 hover:text-[#1d5faf] border border-slate-200 transition">
+                    <span class="flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-[#2476db]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+                        Agregasi Bobot AHP
+                    </span>
+                    <span>→</span>
+                </a>
+
+                <a href="{% url 'rekomendasi_intervensi' %}" class="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-[#f0f5ef] text-slate-800 hover:text-[#557e4e] border border-slate-200 transition">
+                    <span class="flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-[#6a9e61]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>
+                        Rekomendasi Intervensi
+                    </span>
+                    <span>→</span>
+                </a>
+
+                <a href="{% url 'analisis_sensitivitas' %}" class="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-[#e9f1fb] text-slate-800 hover:text-[#1d5faf] border border-slate-200 transition">
+                    <span class="flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-[#2476db]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" /></svg>
+                        Analisis Sensitivitas
+                    </span>
+                    <span>→</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- RECENT CPMI TABLE BENTO CARD (Col 12) -->
+        <div class="col-span-12 bento-card p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-extrabold text-[#07182c]">Data CPMI Terbaru</h3>
+                    <p class="text-xs text-slate-500">5 Kandidat CPMI terakhir yang terdaftar dalam sistem</p>
+                </div>
+                <a href="{% url 'import_cpmi' %}" class="btn btn-sm btn-ghost text-xs font-bold text-[#2476db] hover:bg-[#e9f1fb] rounded-xl">
+                    + Kelola Data CPMI
+                </a>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+                <table class="table table-zebra w-full text-left">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700 text-xs uppercase tracking-wider">
+                            <th class="py-3 px-4">No</th>
+                            <th class="py-3 px-4">Kode CPMI</th>
+                            <th class="py-3 px-4">Nama Lengkap</th>
+                            <th class="py-3 px-4">Jenis Kelamin</th>
+                            <th class="py-3 px-4 text-center">Detail Profil</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-xs font-medium text-slate-800">
+                        {% for cpmi in daftar_cpmi %}
+                        <tr>
+                            <td class="py-3 px-4 font-bold text-slate-400">{{ forloop.counter }}</td>
+                            <td class="py-3 px-4 font-mono font-bold text-[#154784]">{{ cpmi.kode_cpmi }}</td>
+                            <td class="py-3 px-4 font-bold">
+                                <a href="{% url 'cpmi_detail' cpmi.id %}" class="text-[#2476db] hover:underline font-extrabold flex items-center gap-1">
+                                    {{ cpmi.nama_lengkap }}
+                                </a>
+                            </td>
+                            <td class="py-3 px-4">
+                                {% if cpmi.jenis_kelamin == 'L' %}
+                                    <span class="badge bg-[#e9f1fb] text-[#1d5faf] border-[#a7c8f1] text-[10px] font-bold">Laki-laki</span>
+                                {% else %}
+                                    <span class="badge bg-rose-50 text-rose-700 border-rose-200 text-[10px] font-bold">Perempuan</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-3 px-4 text-center">
+                                <a href="{% url 'cpmi_detail' cpmi.id %}" class="btn btn-xs border-none bg-slate-100 hover:bg-[#e9f1fb] text-[#1d5faf] rounded-lg font-bold">
+                                    Lihat Radar Chart →
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-6 text-slate-400 italic">Belum ada data kandidat CPMI.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
     </div>
 </div>
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-        // Pengecekan apakah elemen canvas ada (is_calculated = True)
-        const ctx = document.getElementById('statusChart');
-        if (ctx) {
-            // Ambil data variabel dari template Django
-            const dataSiap = {{ jml_siap|default:0 }};
-            const dataCukup = {{ jml_cukup|default:0 }};
-            const dataKurang = {{ jml_kurang|default:0 }};
-
-            new Chart(ctx, {
-                type: 'doughnut', // Tipe Doughnut (Pie dengan lubang tengah) memberikan kesan lebih modern
-                data: {
-                    labels: ['Siap', 'Cukup Siap', 'Perlu Pelatihan Khusus'],
-                    datasets: [{
-                        data: [dataSiap, dataCukup, dataKurang],
-                        backgroundColor: [
-                            '#10b981', // emerald-500
-                            '#f59e0b', // amber-500
-                            '#f43f5e'  // rose-500
-                        ],
-                        borderWidth: 2,
-                        borderColor: '#ffffff',
-                        hoverOffset: 4
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            display: false // Legenda dinonaktifkan di chart karena sudah dibuat manual di HTML bawahnya
-                        },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    let label = context.label || '';
-                                    if (label) {
-                                        label += ': ';
-                                    }
-                                    if (context.parsed !== null) {
-                                        label += context.parsed + ' Kandidat';
-                                    }
-                                    return label;
-                                }
-                            }
-                        }
-                    },
-                    cutout: '65%' // Ketebalan cincin doughnut
-                }
-            });
-        }
-    });
-</script>
 {% endblock content %}

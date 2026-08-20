@@ -1,60 +1,104 @@
 {% extends 'base.html' %}
+
 {% block content %}
-<div class="max-w-7xl mx-auto py-10 px-4">
-    <div class="flex justify-between items-center mb-6">
-        <h2 class="text-2xl font-bold text-gray-800">Hasil Peringkat Kesiapan Psikologis (TOPSIS)</h2>
-        
-        <div class="flex gap-3">
-            <a href="{% url 'export_csv' %}" class="bg-green-600 text-white px-4 py-2 rounded shadow hover:bg-green-700 font-bold transition flex items-center">
-                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                Unduh CSV
+<div class="space-y-6">
+
+    <!-- HEADER CARD -->
+    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2 text-[#07182c] font-black text-xl">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-[#2476db]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Hasil Perankingan & Laporan Kelayakan TOPSIS
+            </div>
+            <p class="text-xs text-slate-500 mt-1">
+                Laporan peringkat akhir kandidat CPMI berdasarkan jarak Solusi Ideal (D<sup>+</sup>, D<sup>-</sup>) dan Nilai Kedekatan Relatif (CC<sub>i</sub>).
+            </p>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <a href="{% url 'cetak_laporan_rekap' %}" target="_blank" class="btn border-none bg-gradient-to-r from-[#1d5faf] to-[#2476db] hover:from-[#154784] hover:to-[#1d5faf] text-white font-bold rounded-2xl shadow-lg text-xs">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+                Cetak Rekap PDF
             </a>
-            <a href="{% url 'dashboard_admin' %}" class="bg-gray-200 text-gray-700 px-4 py-2 rounded shadow hover:bg-gray-300 font-semibold transition">
-                Kembali ke Dasbor
+            <a href="{% url 'export_csv' %}" class="btn border-none bg-gradient-to-r from-[#6a9e61] to-[#557e4e] hover:from-[#405f3a] hover:to-[#557e4e] text-white font-bold rounded-2xl shadow-lg text-xs">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                Export CSV
             </a>
         </div>
     </div>
 
-    <div class="bg-white shadow rounded-lg overflow-hidden border border-gray-200">
-        <table class="min-w-full divide-y divide-gray-200">
-            <thead class="bg-indigo-50">
-                <tr>
-                    <th class="px-6 py-3 text-center text-xs font-bold text-gray-600 uppercase">Peringkat</th>
-                    <th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase">Kode - Nama Kandidat</th>
-                    <th class="px-6 py-3 text-center text-xs font-bold text-gray-600 uppercase">Jarak D+</th>
-                    <th class="px-6 py-3 text-center text-xs font-bold text-gray-600 uppercase">Jarak D-</th>
-                    <th class="px-6 py-3 text-center text-xs font-bold text-gray-600 uppercase">Nilai Kedekatan Relatif (CCi)</th>
-                    <th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase">Status Kelayakan</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-200">
-                {% for hasil in daftar_hasil %}
-                <tr class="{% if hasil.peringkat <= 3 %}bg-yellow-50{% endif %} hover:bg-gray-50">
-                    <td class="px-6 py-4 text-center font-bold text-gray-900">{{ hasil.peringkat }}</td>
-                    <td class="px-6 py-4 font-semibold text-gray-700">{{ hasil.id_cpmi.kode_cpmi }} - {{ hasil.id_cpmi.nama_lengkap }}</td>
-                    <td class="px-6 py-4 text-center text-sm text-gray-500">{{ hasil.jarak_positif|floatformat:4 }}</td>
-                    <td class="px-6 py-4 text-center text-sm text-gray-500">{{ hasil.jarak_negatif|floatformat:4 }}</td>
-                    <td class="px-6 py-4 text-center font-bold text-indigo-600">{{ hasil.nilai_preferensi|floatformat:4 }}</td>
-                    <td class="px-6 py-4">
-                        <span class="px-3 py-1 rounded-full text-xs font-bold 
+    <!-- BENTO GRID RESULTS TABLE (Col 12) -->
+    <div class="bento-card p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+            <h3 class="text-base font-extrabold text-[#07182c]">Tabel Urutan Peringkat Kesiapan CPMI</h3>
+            <span class="text-xs font-bold text-slate-500">Total: {{ daftar_hasil|length }} Hasil</span>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="table table-zebra w-full text-left">
+                <thead>
+                    <tr class="bg-slate-100 text-slate-700 text-xs uppercase tracking-wider">
+                        <th class="py-3.5 px-4">Peringkat</th>
+                        <th class="py-3.5 px-4">Kode CPMI</th>
+                        <th class="py-3.5 px-4">Nama Lengkap</th>
+                        <th class="py-3.5 px-4">Jarak Positif (D<sup>+</sup>)</th>
+                        <th class="py-3.5 px-4">Jarak Negatif (D<sup>-</sup>)</th>
+                        <th class="py-3.5 px-4">Nilai Preferensi (CC<sub>i</sub>)</th>
+                        <th class="py-3.5 px-4">Status Kesiapan</th>
+                        <th class="py-3.5 px-4 text-center">Cetak PDF</th>
+                    </tr>
+                </thead>
+                <tbody class="text-xs font-medium text-slate-800">
+                    {% for hasil in daftar_hasil %}
+                    <tr>
+                        <td class="py-3.5 px-4">
+                            <span class="w-7 h-7 rounded-xl font-black flex items-center justify-center text-xs
+                                {% if hasil.peringkat == 1 %} bg-amber-400 text-amber-950 shadow-xs
+                                {% elif hasil.peringkat == 2 %} bg-slate-300 text-slate-900
+                                {% elif hasil.peringkat == 3 %} bg-amber-700 text-white
+                                {% else %} bg-slate-100 text-slate-600 {% endif %}">
+                                #{{ hasil.peringkat }}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 font-mono font-bold text-[#154784]">{{ hasil.id_cpmi.kode_cpmi }}</td>
+                        <td class="py-3.5 px-4 font-extrabold text-[#07182c]">
+                            <a href="{% url 'cpmi_detail' hasil.id_cpmi.id %}" class="text-[#2476db] hover:underline font-extrabold flex items-center gap-1">
+                                {{ hasil.id_cpmi.nama_lengkap }}
+                            </a>
+                        </td>
+                        <td class="py-3.5 px-4 font-mono">{{ hasil.jarak_positif|floatformat:4 }}</td>
+                        <td class="py-3.5 px-4 font-mono">{{ hasil.jarak_negatif|floatformat:4 }}</td>
+                        <td class="py-3.5 px-4 font-mono font-black text-[#2476db] text-sm">{{ hasil.nilai_preferensi|floatformat:4 }}</td>
+                        <td class="py-3.5 px-4">
                             {% if hasil.status_kesiapan == 'Siap' %}
-                                bg-emerald-100 text-emerald-800
+                                <span class="badge bg-[#f0f5ef] text-[#557e4e] border-[#c3d8c0] font-bold text-[10px] p-2">SIAP</span>
                             {% elif hasil.status_kesiapan == 'Cukup Siap' %}
-                                bg-amber-100 text-amber-800
+                                <span class="badge bg-amber-50 text-amber-800 border-amber-200 font-bold text-[10px] p-2">CUKUP SIAP</span>
                             {% else %}
-                                bg-rose-100 text-rose-800
-                            {% endif %}">
-                            {{ hasil.status_kesiapan }}
-                        </span>
-                    </td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="6" class="px-6 py-4 text-center text-gray-500">Belum ada komputasi. Silakan jalankan eksekusi TOPSIS.</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                                <span class="badge bg-rose-50 text-rose-800 border-rose-200 font-bold text-[10px] p-2">PERLU PELATIHAN</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3.5 px-4 text-center">
+                            <div class="inline-flex items-center gap-1.5">
+                                <a href="{% url 'cpmi_detail' hasil.id_cpmi.id %}" class="btn btn-xs border-none bg-[#e9f1fb] hover:bg-[#a7c8f1] text-[#1d5faf] rounded-lg font-bold">
+                                    Profil
+                                </a>
+                                <a href="{% url 'cetak_laporan_cpmi' hasil.id_cpmi.id %}" target="_blank" class="btn btn-xs border-none bg-slate-100 hover:bg-[#e9f1fb] text-slate-700 rounded-lg font-bold">
+                                    Cetak PDF
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-8 text-slate-400 italic">Belum ada hasil komputasi TOPSIS. Klik "Eksekusi TOPSIS" pada menu Proses Pemilihan.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 {% endblock content %}

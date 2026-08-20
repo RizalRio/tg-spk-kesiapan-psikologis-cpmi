@@ -113,6 +113,21 @@ Buka browser Anda di `http://127.0.0.1:8000/`.
 
 ---
 
+## 📁 Berkas Data Dummy Pengujian (Sample Import Files)
+
+Telah disediakan 2 berkas data dummy siap pakai di root proyek untuk menguji fitur **Import Data CPMI**:
+1. **[`sample_data_cpmi.csv`](file:///d:/projects/tg-skripsi-cpmi/sample_data_cpmi.csv)**: Berkas CSV berisi 15 kandidat CPMI (`PMI-006` s.d. `PMI-020`) beserta skor 8 kriteria psikologis (C1-C8).
+2. **[`sample_data_cpmi.xlsx`](file:///d:/projects/tg-skripsi-cpmi/sample_data_cpmi.xlsx)**: Berkas Excel berisi data yang sama untuk pengujian import `.xlsx`.
+
+### Struktur Kolom Sesuai Ketentuan Import:
+| Kode PMI | Nama | Jenis Kelamin | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| PMI-006 | Siti Rahmawati | P | 4.8 | 4.5 | 4.9 | 4.7 | 4.6 | 4.8 | 4.9 | 4.5 |
+| PMI-007 | Budi Prasetyo | L | 4.6 | 4.7 | 4.8 | 4.5 | 4.9 | 4.6 | 4.7 | 4.8 |
+| ... | ... | ... | ... | ... | ... | ... | ... | ... | ... | ... |
+
+---
+
 ## 📐 Struktur Direktori Project
 
 ```text

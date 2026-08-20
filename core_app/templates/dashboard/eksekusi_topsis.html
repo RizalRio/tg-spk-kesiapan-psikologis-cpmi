@@ -1,29 +1,77 @@
 {% extends 'base.html' %}
-{% block content %}
-<div class="max-w-4xl mx-auto py-12 px-4">
-    <div class="bg-white p-8 rounded-xl shadow-lg border border-gray-100">
-        <h2 class="text-2xl font-bold text-gray-800 mb-4">Konfirmasi Eksekusi Perangkingan</h2>
-        <p class="text-gray-600 mb-8">Sistem akan menghitung nilai kedekatan relatif (CCi) untuk <strong>{{ total_kandidat }} kandidat</strong> menggunakan <strong>{{ total_kriteria }} kriteria</strong> psikologis berdasarkan bobot agregasi pakar yang telah disimpan.</p>
 
-        <div class="bg-indigo-50 border-l-4 border-indigo-500 p-4 mb-8">
-            <div class="flex">
-                <div class="ml-3">
-                    <p class="text-sm text-indigo-700">
-                        Pastikan data skor CPMI sudah diimpor secara lengkap sebelum menjalankan proses ini.
-                    </p>
+{% block content %}
+<div class="space-y-6">
+
+    <!-- HEADER CARD -->
+    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2 text-[#07182c] font-black text-xl">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-[#2476db]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                </svg>
+                Eksekusi Perankingan Pemilihan TOPSIS
+            </div>
+            <p class="text-xs text-slate-500 mt-1">
+                Jalankan kalkulasi normalisasi Euclidean, pembobotan matriks, solusi ideal positif/negatif, dan perankingan kedekatan relatif (CC<sub>i</sub>).
+            </p>
+        </div>
+
+        <a href="{% url 'dashboard_admin' %}" class="btn btn-sm btn-ghost text-xs font-bold text-slate-600 rounded-xl">
+            ← Kembali ke Dasbor
+        </a>
+    </div>
+
+    <!-- BENTO GRID FOR TOPSIS EXECUTION -->
+    <div class="bento-grid">
+
+        <!-- EXECUTION CARD (Col 7) -->
+        <div class="col-span-12 lg:col-span-7 bento-card p-6 space-y-6">
+            <h3 class="text-base font-extrabold text-[#07182c]">Status Kesiapan Data Sebelum Komputasi</h3>
+
+            <div class="grid grid-cols-2 gap-4 text-xs font-bold">
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                    <span class="text-slate-400 block text-[10px] uppercase">Total Kandidat CPMI</span>
+                    <span class="text-2xl font-black text-[#07182c]">{{ total_kandidat }} Kandidat</span>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                    <span class="text-slate-400 block text-[10px] uppercase">Total Kriteria Psikologis</span>
+                    <span class="text-2xl font-black text-[#2476db]">{{ total_kriteria }} Kriteria (C1-C8)</span>
+                </div>
+            </div>
+
+            <form method="POST" action="{% url 'eksekusi_topsis' %}" class="pt-2">
+                {% csrf_token %}
+                <button type="submit" class="btn w-full border-none bg-gradient-to-r from-[#1d5faf] to-[#2476db] hover:from-[#154784] hover:to-[#1d5faf] text-white font-extrabold rounded-2xl shadow-xl hover:shadow-2xl transition transform active:scale-95 text-xs py-3.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    Jalankan Komputasi Perankingan TOPSIS Sekarang
+                </button>
+            </form>
+        </div>
+
+        <!-- THRESHOLD RULES CARD (Col 5) -->
+        <div class="col-span-12 lg:col-span-5 bento-card p-6 bg-gradient-to-br from-[#09172a] to-[#07182c] text-white border border-[#789aba]/20 space-y-4">
+            <h3 class="text-sm font-extrabold text-[#7badea] uppercase tracking-wider flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                Aturan Klasifikasi Status Kelayakan
+            </h3>
+
+            <div class="space-y-3 text-xs">
+                <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between">
+                    <span class="font-bold text-emerald-400">SIAP</span>
+                    <span class="font-mono text-white">CC<sub>i</sub> &ge; 0.60</span>
+                </div>
+                <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between">
+                    <span class="font-bold text-amber-400">CUKUP SIAP</span>
+                    <span class="font-mono text-white">0.40 &le; CC<sub>i</sub> &lt; 0.60</span>
+                </div>
+                <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-between">
+                    <span class="font-bold text-rose-400">PERLU PELATIHAN</span>
+                    <span class="font-mono text-white">CC<sub>i</sub> &lt; 0.40</span>
                 </div>
             </div>
         </div>
 
-        <form method="POST">
-            {% csrf_token %}
-            <div class="flex items-center justify-between">
-                <a href="{% url 'dashboard_admin' %}" class="text-gray-500 hover:text-gray-700 font-medium">Batal</a>
-                <button type="submit" class="bg-indigo-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-indigo-700 shadow-lg transform transition hover:-translate-y-1">
-                    Jalankan Algoritma TOPSIS
-                </button>
-            </div>
-        </form>
     </div>
 </div>
-{% endblock %}
+{% endblock content %}

@@ -1,56 +1,115 @@
 {% extends 'base.html' %}
+
 {% block content %}
-<div class="max-w-7xl mx-auto py-10 px-4">
-    <h2 class="text-2xl font-bold mb-6">Agregasi Bobot Kriteria (AHP)</h2>
-    
-    <div class="grid grid-cols-1 gap-6 mb-8">
-        <div class="bg-white p-6 shadow rounded-lg">
-            <h3 class="font-bold mb-4">Status Konsistensi Pakar</h3>
-            <table class="min-w-full divide-y divide-gray-200">
-                <thead class="bg-gray-50">
-                    <tr>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nama Pakar</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nilai CR</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-200">
-                    {% for d in data_agregasi %}
-                    <tr>
-                        <td class="px-6 py-4">{{ d.pakar }}</td>
-                        <td class="px-6 py-4">{{ d.cr|floatformat:4 }}</td>
-                        <td class="px-6 py-4">
-                            <span class="px-2 py-1 rounded-full text-xs {% if d.status == 'Konsisten' %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
-                                {{ d.status }}
-                            </span>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+<div class="space-y-6">
+
+    <!-- HEADER CARD -->
+    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2 text-[#07182c] font-black text-xl">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-[#2476db]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2 2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                Agregasi Bobot Prioritas Multi-Pakar (AHP)
+            </div>
+            <p class="text-xs text-slate-500 mt-1">
+                Sintesis bobot prioritas kriteria psikologis dari seluruh pakar yang hasil penilaiatnya teruji konsisten (CR &le; 0.1).
+            </p>
         </div>
+
+        <a href="{% url 'dashboard_admin' %}" class="btn btn-sm btn-ghost text-xs font-bold text-slate-600 rounded-xl">
+            ← Kembali ke Dasbor
+        </a>
     </div>
 
-    {% if bisa_agregasi %}
-    <form method="POST" class="mb-8">
-        {% csrf_token %}
-        <button type="submit" class="bg-indigo-600 text-white px-6 py-3 rounded-lg font-bold hover:bg-indigo-700">
-            Hitung & Simpan Bobot Final
-        </button>
-    </form>
-    {% endif %}
+    <!-- BENTO GRID FOR AGREGASI -->
+    <div class="bento-grid">
 
-    <div class="bg-white p-6 shadow rounded-lg">
-        <h3 class="font-bold mb-4">Bobot Kriteria Saat Ini (Hasil Agregasi)</h3>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {% for k in kriteria_list %}
-            <div class="p-4 bg-gray-50 rounded border text-center">
-                <div class="text-xs text-gray-500 font-bold">{{ k.kode_kriteria }}</div>
-                <div class="text-xl font-bold text-indigo-600">{{ k.bobot_agregasi|default:0|floatformat:4 }}</div>
-                <div class="text-xs text-gray-400">{{ k.nama_kriteria }}</div>
+        <!-- EXPERTS CONSISTENCY TABLE BENTO CARD (Col 12) -->
+        <div class="col-span-12 bento-card p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+                <div>
+                    <h3 class="text-base font-extrabold text-[#07182c]">Status Penilaian & Konsistensi Pakar</h3>
+                    <p class="text-xs text-slate-500">Hanya pakar dengan status <b>Konsisten</b> yang bobotnya akan diagregasikan ke database master Kriteria.</p>
+                </div>
+
+                {% if bisa_agregasi %}
+                <form method="POST" action="{% url 'agregasi_ahp' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn border-none bg-gradient-to-r from-[#1d5faf] to-[#2476db] hover:from-[#154784] hover:to-[#1d5faf] text-white font-bold rounded-2xl shadow-lg text-xs py-2.5 px-6">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        Hitung & Simpan Agregasi Bobot
+                    </button>
+                </form>
+                {% endif %}
             </div>
-            {% endfor %}
+
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+                <table class="table table-zebra w-full text-left">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700 text-xs uppercase tracking-wider">
+                            <th class="py-3 px-4">Nama Pakar</th>
+                            <th class="py-3 px-4">Consistency Ratio (CR)</th>
+                            <th class="py-3 px-4">Status Konsistensi</th>
+                            <th class="py-3 px-4">Status Penggunaan</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-xs font-medium text-slate-800">
+                        {% for item in data_agregasi %}
+                        <tr>
+                            <td class="py-3 px-4 font-bold text-[#07182c]">{{ item.pakar }}</td>
+                            <td class="py-3 px-4 font-mono font-bold">
+                                {% if item.cr != None %}
+                                    {{ item.cr|floatformat:4 }}
+                                {% else %}
+                                    <span class="text-slate-400">-</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-3 px-4">
+                                {% if item.status == 'Konsisten' %}
+                                    <span class="badge bg-[#f0f5ef] text-[#557e4e] border-[#c3d8c0] font-bold text-[10px] p-2">KONSISTEN (Valid)</span>
+                                {% else %}
+                                    <span class="badge bg-rose-50 text-rose-700 border-rose-200 font-bold text-[10px] p-2">TIDAK KONSISTEN</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-3 px-4">
+                                {% if item.status == 'Konsisten' %}
+                                    <span class="text-[#557e4e] font-bold">✓ Diagregasikan</span>
+                                {% else %}
+                                    <span class="text-slate-400 italic">Diabaikan</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-6 text-slate-400 italic">Belum ada penilaian pakar yang masuk.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
+
+        <!-- CURRENT CRITERIA WEIGHTS BENTO CARD (Col 12) -->
+        <div class="col-span-12 bento-card p-6 space-y-4">
+            <h3 class="text-base font-extrabold text-[#07182c]">Bobot Agregasi Kriteria Terabatas Saat Ini</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                {% for kriteria in kriteria_list %}
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+                    <span class="text-[11px] font-extrabold text-[#2476db] uppercase tracking-wider">{{ kriteria.kode_kriteria }}</span>
+                    <h4 class="text-sm font-bold text-slate-800 line-clamp-1">{{ kriteria.nama_kriteria }}</h4>
+                    <div class="text-xl font-black text-[#07182c]">
+                        {% if kriteria.bobot_agregasi %}
+                            {{ kriteria.bobot_agregasi|floatformat:4 }}
+                        {% else %}
+                            <span class="text-slate-400 text-sm font-normal">Belum diagregasi</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
     </div>
 </div>
-{% endblock %}
+{% endblock content %}

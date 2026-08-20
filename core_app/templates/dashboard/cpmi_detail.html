@@ -1,0 +1,257 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- HEADER CARD -->
+    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#1d5faf] to-[#154784] text-white font-black text-xl flex items-center justify-center shadow-lg">
+                {{ cpmi.nama_lengkap|make_list|first|upper }}
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-mono font-bold text-[#154784] bg-[#e9f1fb] px-2.5 py-0.5 rounded-lg border border-[#a7c8f1]">{{ cpmi.kode_cpmi }}</span>
+                    <h2 class="text-xl font-black text-[#07182c]">{{ cpmi.nama_lengkap }}</h2>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">
+                    Jenis Kelamin: <span class="font-bold text-slate-700">{% if cpmi.jenis_kelamin == 'L' %}Laki-laki{% else %}Perempuan{% endif %}</span> | ID Database: #{{ cpmi.id }}
+                </p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <a href="{% url 'dashboard_admin' %}" class="btn btn-sm btn-ghost text-xs font-bold text-slate-600 rounded-xl">
+                ← Kembali
+            </a>
+            <a href="{% url 'cetak_laporan_cpmi' cpmi.id %}" target="_blank" class="btn border-none bg-gradient-to-r from-[#1d5faf] to-[#2476db] hover:from-[#154784] hover:to-[#1d5faf] text-white font-bold rounded-2xl shadow-lg text-xs px-5 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+                Cetak PDF Laporan
+            </a>
+        </div>
+    </div>
+
+    <!-- BENTO GRID LAYOUT -->
+    <div class="bento-grid">
+        
+        <!-- RADAR CHART BENTO CARD (Col 7) -->
+        <div class="col-span-12 lg:col-span-7 bento-card p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <div>
+                    <h3 class="text-base font-extrabold text-[#07182c]">Visualisasi Radar Chart Profil CPMI</h3>
+                    <p class="text-xs text-slate-500">Perbandingan profil 8 kriteria psikologis terhadap garis standar ideal (4.00)</p>
+                </div>
+                <span class="badge bg-[#e9f1fb] text-[#1d5faf] border-[#a7c8f1] text-[10px] font-bold">Chart.js Radar</span>
+            </div>
+
+            <div class="w-full h-80 relative flex items-center justify-center p-2">
+                <canvas id="radarChart"></canvas>
+            </div>
+        </div>
+
+        <!-- TOPSIS EVALUATION METRICS CARD (Col 5) -->
+        <div class="col-span-12 lg:col-span-5 space-y-4">
+            
+            <!-- READINESS STATUS CARD -->
+            <div class="bento-card p-6 space-y-3 
+                {% if hasil and hasil.status_kesiapan == 'Siap' %} bg-gradient-to-br from-emerald-50 to-emerald-100/50 border-emerald-300
+                {% elif hasil and hasil.status_kesiapan == 'Cukup Siap' %} bg-gradient-to-br from-amber-50 to-amber-100/50 border-amber-300
+                {% else %} bg-gradient-to-br from-rose-50 to-rose-100/50 border-rose-300 {% endif %}">
+                
+                <span class="text-xs font-extrabold uppercase tracking-wider block text-slate-600">Status Kesiapan Psikologis:</span>
+                <div class="text-2xl font-black">
+                    {% if hasil %}
+                        {% if hasil.status_kesiapan == 'Siap' %}
+                            <span class="text-emerald-800">SIAP (Sangat Layak)</span>
+                        {% elif hasil.status_kesiapan == 'Cukup Siap' %}
+                            <span class="text-amber-800">CUKUP SIAP (Perlu Pembekalan)</span>
+                        {% else %}
+                            <span class="text-rose-800">PERLU PELATIHAN KHUSUS</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="text-slate-400">Belum Dieksekusi TOPSIS</span>
+                    {% endif %}
+                </div>
+                <p class="text-xs text-slate-600 font-medium">
+                    {% if hasil and hasil.status_kesiapan == 'Siap' %}
+                        Kandidat memiliki stabilitas psikologis tinggi di atas ambang batas (CC<sub>i</sub> &ge; 0.60).
+                    {% elif hasil and hasil.status_kesiapan == 'Cukup Siap' %}
+                        Kandidat cukup siap namun disarankan mengikuti pembekalan pada kriteria tertentu.
+                    {% elif hasil %}
+                        Kandidat memiliki beberapa kelemahan kriteria (&lt; 3.5) dan wajib mengikuti pelatihan intervensi.
+                    {% else %}
+                        Jalankan komputasi TOPSIS pada panel admin untuk menghitung nilai preferensi kandidat ini.
+                    {% endif %}
+                </p>
+            </div>
+
+            <!-- TOPSIS METRICS MINI CARDS -->
+            {% if hasil %}
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bento-card p-4 space-y-1">
+                    <span class="text-[10px] font-bold uppercase text-slate-500 block">Jarak Positif (D<sup>+</sup>)</span>
+                    <div class="text-xl font-mono font-black text-slate-800">{{ hasil.jarak_positif|floatformat:4 }}</div>
+                    <span class="text-[10px] text-slate-400">Jarak ke Solusi Ideal Positif</span>
+                </div>
+
+                <div class="bento-card p-4 space-y-1">
+                    <span class="text-[10px] font-bold uppercase text-slate-500 block">Jarak Negatif (D<sup>-</sup>)</span>
+                    <div class="text-xl font-mono font-black text-slate-800">{{ hasil.jarak_negatif|floatformat:4 }}</div>
+                    <span class="text-[10px] text-slate-400">Jarak ke Solusi Ideal Negatif</span>
+                </div>
+
+                <div class="bento-card p-4 space-y-1 bg-[#e9f1fb] border-[#a7c8f1]">
+                    <span class="text-[10px] font-bold uppercase text-[#154784] block">Preferensi (CC<sub>i</sub>)</span>
+                    <div class="text-2xl font-mono font-black text-[#1d5faf]">{{ hasil.nilai_preferensi|floatformat:4 }}</div>
+                    <span class="text-[10px] text-[#154784] font-semibold">Skor Kedekatan Relatif</span>
+                </div>
+
+                <div class="bento-card p-4 space-y-1 bg-gradient-to-br from-[#09172a] to-[#07182c] text-white">
+                    <span class="text-[10px] font-bold uppercase text-[#7badea] block">Peringkat Kelayakan</span>
+                    <div class="text-2xl font-black text-white">#{{ hasil.peringkat }}</div>
+                    <span class="text-[10px] text-[#7badea]">Dari seluruh kandidat</span>
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+
+        <!-- 8 CRITERIA SCORES BREAKDOWN BENTO CARD (Col 7) -->
+        <div class="col-span-12 lg:col-span-7 bento-card p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <h3 class="text-base font-extrabold text-[#07182c]">Rincian Skor 8 Kriteria Psikologis</h3>
+                <span class="text-xs font-bold text-slate-500">Skala Penilaian: 1.00 - 5.00</span>
+            </div>
+
+            <div class="space-y-3">
+                {% for s in skor_list %}
+                <div class="space-y-1">
+                    <div class="flex items-center justify-between text-xs font-bold">
+                        <span class="text-slate-800">
+                            <span class="font-mono text-[#154784] mr-1.5">{{ s.id_kriteria.kode_kriteria }}</span>
+                            {{ s.id_kriteria.nama_kriteria }}
+                        </span>
+                        <div class="flex items-center gap-2">
+                            {% if s.nilai >= 4.0 %}
+                                <span class="badge bg-[#f0f5ef] text-[#557e4e] border-[#c3d8c0] text-[10px] font-bold">Sangat Baik</span>
+                            {% elif s.nilai >= 3.5 %}
+                                <span class="badge bg-blue-50 text-blue-800 border-blue-200 text-[10px] font-bold">Baik</span>
+                            {% else %}
+                                <span class="badge bg-rose-50 text-rose-800 border-rose-200 text-[10px] font-bold">Perlu Perhatian</span>
+                            {% endif %}
+                            <span class="font-mono font-black text-slate-900 text-sm w-12 text-right">{{ s.nilai|floatformat:2 }}</span>
+                        </div>
+                    </div>
+                    <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                        <div class="h-full rounded-full {% if s.nilai >= 4.0 %}bg-[#6a9e61]{% elif s.nilai >= 3.5 %}bg-[#2476db]{% else %}bg-rose-500{% endif %}" 
+                            style="width: {% widthratio s.nilai 5 100 %}%;"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- RECOMMENDED INTERVENTION BENTO CARD (Col 5) -->
+        <div class="col-span-12 lg:col-span-5 bento-card p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <h3 class="text-base font-extrabold text-[#07182c]">Rekomendasi Intervensi Psikologis</h3>
+                <span class="badge bg-rose-50 text-rose-800 border-rose-200 text-[10px] font-bold">Ambang &lt; 3.50</span>
+            </div>
+
+            {% if kelemahan_list %}
+                <div class="space-y-3">
+                    <p class="text-xs text-slate-500">Ditemukan {{ kelemahan_list|length }} kriteria dengan skor di bawah ambang batas kesiapan. Disarankan mengikuti modul pelatihan berikut:</p>
+                    <div class="space-y-2">
+                        {% for item in kelemahan_list %}
+                        <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200 space-y-1">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-rose-900">{{ item.kode }} - {{ item.nama }}</span>
+                                <span class="text-xs font-mono font-extrabold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-lg">Skor: {{ item.skor|floatformat:2 }}</span>
+                            </div>
+                            <p class="text-xs font-semibold text-[#154784]">Modul: {{ item.program }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% else %}
+                <div class="p-8 text-center space-y-2">
+                    <div class="w-12 h-12 rounded-2xl bg-[#f0f5ef] text-[#557e4e] flex items-center justify-center mx-auto">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                    </div>
+                    <h4 class="text-sm font-bold text-[#07182c]">Tidak Ada Intervensi Khusus</h4>
+                    <p class="text-xs text-slate-500">Seluruh 8 kriteria psikologis kandidat ini berada di atas ambang batas kesiapan (&ge; 3.50).</p>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+<!-- CHART.JS RADAR SCRIPT -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const ctx = document.getElementById('radarChart').getContext('2d');
+        
+        const radarLabels = {{ radar_labels|safe }};
+        const radarScores = {{ radar_scores|safe }};
+        const benchmarkScores = {{ benchmark_scores|safe }};
+
+        new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: radarLabels,
+                datasets: [
+                    {
+                        label: 'Skor Profil CPMI ({{ cpmi.kode_cpmi }})',
+                        data: radarScores,
+                        borderColor: '#2476db',
+                        backgroundColor: 'rgba(36, 118, 219, 0.25)',
+                        borderWidth: 2.5,
+                        pointBackgroundColor: '#1d5faf',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#1d5faf'
+                    },
+                    {
+                        label: 'Garis Standar Ideal (4.00)',
+                        data: benchmarkScores,
+                        borderColor: '#6a9e61',
+                        backgroundColor: 'rgba(106, 158, 97, 0.08)',
+                        borderWidth: 1.5,
+                        borderDash: [5, 5],
+                        pointRadius: 0
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        angleLines: { color: 'rgba(0, 0, 0, 0.08)' },
+                        grid: { color: 'rgba(0, 0, 0, 0.08)' },
+                        pointLabels: {
+                            font: { size: 10, weight: 'bold' },
+                            color: '#07182c'
+                        },
+                        ticks: {
+                            beginAtZero: true,
+                            min: 0,
+                            max: 5,
+                            stepSize: 1,
+                            font: { size: 9 }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { font: { size: 11, weight: 'bold' } }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock content %}

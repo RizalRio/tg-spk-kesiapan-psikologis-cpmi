@@ -1,49 +1,150 @@
-{% extends 'base.html' %} {% block content %}
-<div class="flex items-center justify-center min-h-screen">
-  <div class="w-full max-w-md p-8 bg-white rounded-xl shadow-lg">
-    <h2 class="text-2xl font-bold text-center text-blue-600 mb-6">
-      Masuk SPK CPMI
-    </h2>
+{% load tailwind_tags %}
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - SPK CPMI AHP-TOPSIS</title>
+    {% tailwind_css %}
+    
+    <style>
+        :root {
+            --color-regal-navy-950: #05111f;
+            --color-oxford-navy-900: #09172a;
+            --color-prussian-blue-500: #2476db;
+            --color-powder-blue-200: #bccddc;
+            --color-mint-cream-500: #6a9e61;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.4; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.05); }
+        }
+        .animate-pulse-glow {
+            animation: pulseGlow 8s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-[#05111f] text-slate-100 font-sans antialiased flex items-center justify-center p-4 relative overflow-x-hidden">
+    
+    <!-- Background Ambient Glow Blobs -->
+    <div class="absolute -top-40 -left-40 w-96 h-96 bg-[#2476db]/20 rounded-full filter blur-3xl animate-pulse-glow"></div>
+    <div class="absolute -bottom-40 -right-40 w-96 h-96 bg-[#2b71d4]/20 rounded-full filter blur-3xl animate-pulse-glow" style="animation-delay: 4s;"></div>
 
-    {% if messages %} {% for message in messages %}
-    <div
-      class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4 text-sm text-center"
-    >
-      {{ message }}
+    <!-- Main Container: Bento Cards Layout -->
+    <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-6 relative z-10 my-auto">
+        
+        <!-- Left Bento Card: System Overview & Branding (7 Columns) -->
+        <div class="lg:col-span-7 bg-gradient-to-br from-[#09172a] to-[#07182c] border border-[#789aba]/20 rounded-3xl p-8 lg:p-12 shadow-2xl flex flex-col justify-between relative overflow-hidden">
+            <!-- Decorative Pattern -->
+            <div class="absolute top-0 right-0 -mt-12 -mr-12 w-64 h-64 bg-[#2476db]/10 rounded-full blur-2xl"></div>
+
+            <div class="space-y-6 relative z-10">
+                <!-- Brand Badge -->
+                <div class="inline-flex items-center gap-3 bg-[#2476db]/15 border border-[#2476db]/30 px-4 py-2 rounded-full">
+                    <div class="bg-[#2476db] text-white p-1.5 rounded-lg shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                        </svg>
+                    </div>
+                    <span class="text-xs font-extrabold uppercase tracking-widest text-[#7badea]">SPK CPMI Portal</span>
+                </div>
+
+                <h1 class="text-3xl lg:text-4xl font-extrabold text-white leading-tight tracking-tight">
+                    Sistem Pendukung Keputusan <br>
+                    <span class="bg-gradient-to-r from-[#5092e2] via-[#7badea] to-[#a6c5a0] bg-clip-text text-transparent">
+                        Kesiapan Psikologis CPMI
+                    </span>
+                </h1>
+
+                <p class="text-[#bccddc] text-sm leading-relaxed">
+                    Platform pengambil keputusan cerdas berbasis integrasi kuantitatif <b>AHP (Analytic Hierarchy Process)</b> dan <b>TOPSIS (Technique for Order Preference by Similarity to Ideal Solution)</b>.
+                </p>
+
+                <!-- Feature Mini Bento Cards -->
+                <div class="grid grid-cols-2 gap-3 pt-2">
+                    <div class="bg-[#0e2f58]/50 border border-[#789aba]/15 p-4 rounded-2xl">
+                        <span class="text-xs font-bold text-[#7badea] uppercase tracking-wider block mb-1">Pakar Psikolog</span>
+                        <p class="text-xs text-[#bccddc]">Evaluasi Pairwise AHP & Uji Konsistensi (CR &le; 0.1)</p>
+                    </div>
+                    <div class="bg-[#0e2f58]/50 border border-[#789aba]/15 p-4 rounded-2xl">
+                        <span class="text-xs font-bold text-[#6a9e61] uppercase tracking-wider block mb-1">Admin P3MI</span>
+                        <p class="text-xs text-[#bccddc]">Ranking TOPSIS, Export Laporan, & Modul Intervensi</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Quote / Copyright -->
+            <div class="pt-8 border-t border-[#789aba]/15 mt-8 text-xs text-[#789aba] flex items-center justify-between">
+                <span>© {% now "Y" %} Universitas Mercu Buana Yogyakarta</span>
+                <span class="font-bold text-[#5092e2]">v2.0 Hybrid Engine</span>
+            </div>
+        </div>
+
+        <!-- Right Bento Card: Glassmorphic Login Form (5 Columns) -->
+        <div class="lg:col-span-5 bg-white/95 backdrop-blur-xl border border-white/80 rounded-3xl p-8 shadow-2xl text-slate-900 flex flex-col justify-center relative">
+            
+            <!-- Toast Notification Messages -->
+            {% if messages %}
+                <div class="mb-4 space-y-2">
+                    {% for message in messages %}
+                        <div class="alert alert-error shadow-md text-xs font-bold bg-rose-600 text-white rounded-xl p-3 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="mb-6">
+                <h2 class="text-2xl font-extrabold text-[#07182c]">Selamat Datang</h2>
+                <p class="text-xs text-slate-500 font-medium mt-1">Masukkan akun terdaftar Anda untuk mengakses panel.</p>
+            </div>
+
+            <form method="POST" action="{% url 'login' %}" class="space-y-4">
+                {% csrf_token %}
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Username</label>
+                    <div class="relative">
+                        <input type="text" name="username" required placeholder="Masukkan username" 
+                            class="w-full px-4 py-3 bg-slate-50 border border-slate-300 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#2476db] focus:border-[#2476db] focus:outline-none transition font-medium">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Password</label>
+                    <div class="relative">
+                        <input type="password" name="password" required placeholder="••••••••" 
+                            class="w-full px-4 py-3 bg-slate-50 border border-slate-300 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#2476db] focus:border-[#2476db] focus:outline-none transition font-medium">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 bg-gradient-to-r from-[#1d5faf] to-[#2476db] hover:from-[#154784] hover:to-[#1d5faf] text-white font-bold text-sm rounded-xl shadow-lg hover:shadow-xl transition transform active:scale-95 flex items-center justify-center gap-2">
+                    <span>Masuk ke Sistem</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                    </svg>
+                </button>
+            </form>
+
+            <!-- Quick Demo Credentials Hint Card -->
+            <div class="mt-6 pt-5 border-t border-slate-200 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 block mb-2">Uji Coba Sistem (Default Credentials):</span>
+                <div class="grid grid-cols-2 gap-2 text-xs font-medium">
+                    <div class="bg-white p-2 rounded-lg border border-slate-200">
+                        <span class="font-bold text-[#154784] block">Admin / P3MI:</span>
+                        <span class="text-slate-600 font-mono text-[11px]">admin / adminpassword</span>
+                    </div>
+                    <div class="bg-white p-2 rounded-lg border border-slate-200">
+                        <span class="font-bold text-[#557e4e] block">Pakar Psikolog:</span>
+                        <span class="text-slate-600 font-mono text-[11px]">pakar1 / pakarpassword</span>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-    {% endfor %} {% endif %}
 
-    <form method="POST" action="">
-      {% csrf_token %}
-      <div class="mb-4">
-        <label class="block text-sm font-medium text-gray-700 mb-2"
-          >Username</label
-        >
-        <input
-          type="text"
-          name="username"
-          class="w-full px-4 py-2 border rounded-lg focus:ring focus:ring-blue-200"
-          required
-        />
-      </div>
-      <div class="mb-6">
-        <label class="block text-sm font-medium text-gray-700 mb-2"
-          >Password</label
-        >
-        <input
-          type="password"
-          name="password"
-          class="w-full px-4 py-2 border rounded-lg focus:ring focus:ring-blue-200"
-          required
-        />
-      </div>
-      <button
-        type="submit"
-        class="w-full bg-blue-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-600 transition"
-      >
-        Masuk
-      </button>
-    </form>
-  </div>
-</div>
-{% endblock content %}
+</body>
+</html>

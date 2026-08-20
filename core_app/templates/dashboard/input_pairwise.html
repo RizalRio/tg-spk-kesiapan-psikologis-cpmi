@@ -1,87 +1,95 @@
 {% extends 'base.html' %}
+
 {% block content %}
-<div class="max-w-5xl mx-auto py-8 px-4">
-    
-    <div class="mb-8">
-        <h1 class="text-3xl font-extrabold text-slate-800 tracking-tight">Penilaian Pairwise Comparison</h1>
-        <p class="text-slate-500 mt-2">Bandingkan tingkat kepentingan antar dimensi psikologis menggunakan Skala Fundamental Saaty (1-9).</p>
+<div class="space-y-6">
+
+    <!-- HEADER CARD -->
+    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2 text-[#07182c] font-black text-xl">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-[#2476db]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+                Form Penilaian Perbandingan Berpasangan (AHP)
+            </div>
+            <p class="text-xs text-slate-500 mt-1">
+                Tentukan tingkat kepentingan komparatif antara 28 pasangan kriteria psikologis berdasarkan Skala Saaty (1-9).
+            </p>
+        </div>
+
+        <a href="{% url 'dashboard_pakar' %}" class="btn btn-sm btn-ghost text-xs font-bold text-slate-600 rounded-xl">
+            ← Kembali ke Dasbor
+        </a>
     </div>
 
-    <div class="bg-blue-50 border-l-4 border-blue-500 p-5 mb-8 rounded-r-xl shadow-sm">
-        <div class="flex items-start">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-600 mr-3 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-            <div>
-                <h3 class="font-bold text-blue-800 mb-1">Panduan Pengisian Pakar:</h3>
-                <ul class="text-sm text-blue-900 space-y-1">
-                    <li><strong class="text-blue-700">Angka Bulat (3, 5, 7, 9):</strong> Kriteria sebelah <span class="bg-blue-200 px-1 rounded">KIRI</span> lebih penting dari sebelah kanan.</li>
-                    <li><strong class="text-blue-700">Angka Pecahan (1/3, 1/5, 1/7, 1/9):</strong> Kriteria sebelah <span class="bg-blue-200 px-1 rounded">KANAN</span> lebih penting dari sebelah kiri.</li>
-                    <li><strong class="text-blue-700">Angka 1:</strong> Kedua kriteria sama pentingnya.</li>
-                </ul>
-            </div>
+    <!-- SAATY SCALE GUIDE BENTO CARD -->
+    <div class="bento-card p-6 bg-gradient-to-r from-[#09172a] to-[#154784] text-white space-y-3 border border-[#789aba]/20">
+        <h4 class="text-sm font-extrabold text-[#7badea] uppercase tracking-wider flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            Panduan Nilai Skala Saaty (1 - 9)
+        </h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2 text-xs font-medium text-[#bccddc]">
+            <div class="p-2.5 rounded-xl bg-white/5 border border-white/10"><b class="text-white">1</b> = Sama penting</div>
+            <div class="p-2.5 rounded-xl bg-white/5 border border-white/10"><b class="text-white">3</b> = Sedikit lebih penting</div>
+            <div class="p-2.5 rounded-xl bg-white/5 border border-white/10"><b class="text-white">5</b> = Jelas lebih penting</div>
+            <div class="p-2.5 rounded-xl bg-white/5 border border-white/10"><b class="text-white">7</b> = Sangat mutlak penting</div>
+            <div class="p-2.5 rounded-xl bg-white/5 border border-white/10"><b class="text-white">9</b> = Mutlak jauh lebih penting</div>
+            <div class="p-2.5 rounded-xl bg-white/5 border border-white/10"><b class="text-white">2, 4, 6, 8</b> = Nilai antara</div>
+            <div class="p-2.5 rounded-xl bg-white/5 border border-white/10"><b class="text-white">0.3333 (1/3)</b> = Sepertiga penting</div>
+            <div class="p-2.5 rounded-xl bg-white/5 border border-white/10"><b class="text-white">0.2000 (1/5)</b> = Seperlima penting</div>
         </div>
     </div>
 
-    <form method="POST" class="space-y-6 pb-20">
+    <!-- PAIRWISE PAIRS FORM CARD -->
+    <form method="POST" action="{% url 'input_pairwise' %}" class="space-y-6">
         {% csrf_token %}
-        
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            
-            {% for pair in kombinasi_kriteria %}
-            <div class="card bg-white border border-slate-200 shadow-sm hover:shadow-md hover:border-blue-300 transition-all duration-200">
-                <div class="card-body p-4">
-                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-                        
-                        <div class="flex-1 text-center sm:text-right">
-                            <span class="font-bold text-blue-800 block leading-tight">{{ pair.kriteria_baris.nama_kriteria }}</span>
-                            <span class="text-xs text-slate-400 font-medium">{{ pair.kriteria_baris.kode_kriteria }}</span>
-                        </div>
-                        
-                        <div class="flex-none w-full sm:w-36">
-                            <select name="nilai_{{ pair.kriteria_baris.id }}_{{ pair.kriteria_kolom.id }}" class="select select-bordered select-sm w-full text-center bg-slate-50 focus:bg-blue-50 focus:border-blue-500 font-semibold" required>
-                                <option value="" disabled selected>Pilih Skala</option>
-                                <option value="9">9 - Mutlak (Kiri)</option>
-                                <option value="8">8 - Mendekati Mutlak</option>
-                                <option value="7">7 - Sangat Kuat (Kiri)</option>
-                                <option value="6">6 - Mendekati Sangat Kuat</option>
-                                <option value="5">5 - Lebih Kuat (Kiri)</option>
-                                <option value="4">4 - Mendekati Lebih Kuat</option>
-                                <option value="3">3 - Sedikit Lebih (Kiri)</option>
-                                <option value="2">2 - Mendekati Sedikit Lebih</option>
-                                <option value="1">1 - Sama Penting</option>
-                                <option value="0.5">1/2 - Mendekati Sedikit Lebih</option>
-                                <option value="0.3333">1/3 - Sedikit Lebih (Kanan)</option>
-                                <option value="0.25">1/4 - Mendekati Lebih Kuat</option>
-                                <option value="0.2">1/5 - Lebih Kuat (Kanan)</option>
-                                <option value="0.1667">1/6 - Mendekati Sangat Kuat</option>
-                                <option value="0.1428">1/7 - Sangat Kuat (Kanan)</option>
-                                <option value="0.125">1/8 - Mendekati Mutlak</option>
-                                <option value="0.1111">1/9 - Mutlak (Kanan)</option>
-                            </select>
-                        </div>
-                        
-                        <div class="flex-1 text-center sm:text-left">
-                            <span class="font-bold text-slate-700 block leading-tight">{{ pair.kriteria_kolom.nama_kriteria }}</span>
-                            <span class="text-xs text-slate-400 font-medium">{{ pair.kriteria_kolom.kode_kriteria }}</span>
-                        </div>
-                        
-                    </div>
-                </div>
+
+        <div class="bento-card p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <h3 class="text-base font-extrabold text-[#07182c]">Daftar 28 Pasangan Kriteria</h3>
+                <span class="text-xs font-bold text-slate-400">Total: 28 Pasang</span>
             </div>
-            {% endfor %}
-            
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {% for pair in kombinasi_kriteria %}
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 hover:border-[#2476db] transition">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-extrabold text-[#154784]">{{ pair.kriteria_baris.kode_kriteria }} ({{ pair.kriteria_baris.nama_kriteria }})</span>
+                        <span class="text-slate-400 font-bold">vs</span>
+                        <span class="font-extrabold text-[#557e4e]">{{ pair.kriteria_kolom.kode_kriteria }} ({{ pair.kriteria_kolom.nama_kriteria }})</span>
+                    </div>
+
+                    <select name="nilai_{{ pair.kriteria_baris.id }}_{{ pair.kriteria_kolom.id }}" 
+                        class="select select-bordered select-sm w-full bg-white border-slate-300 font-bold text-xs text-slate-800 rounded-xl focus:ring-2 focus:ring-[#2476db]">
+                        <option value="1">1 - Sama pentingnya</option>
+                        <option value="2">2 - Antara sama & sedikit lebih penting</option>
+                        <option value="3">3 - Kriteria Kiri sedikit lebih penting (3)</option>
+                        <option value="4">4 - Antara sedikit & jelas lebih penting</option>
+                        <option value="5">5 - Kriteria Kiri jelas lebih penting (5)</option>
+                        <option value="6">6 - Antara jelas & sangat mutlak</option>
+                        <option value="7">7 - Kriteria Kiri sangat mutlak penting (7)</option>
+                        <option value="8">8 - Antara sangat mutlak & ekstrem</option>
+                        <option value="9">9 - Kriteria Kiri mutlak jauh lebih penting (9)</option>
+                        <option value="0.5">1/2 (0.5000) - Kriteria Kanan sedikit lebih penting</option>
+                        <option value="0.3333">1/3 (0.3333) - Kriteria Kanan sedikit lebih penting</option>
+                        <option value="0.25">1/4 (0.2500) - Kriteria Kanan lebih penting</option>
+                        <option value="0.2">1/5 (0.2000) - Kriteria Kanan jelas lebih penting</option>
+                        <option value="0.1428">1/7 (0.1428) - Kriteria Kanan sangat mutlak penting</option>
+                        <option value="0.1111">1/9 (0.1111) - Kriteria Kanan mutlak jauh lebih penting</option>
+                    </select>
+                </div>
+                {% endfor %}
+            </div>
         </div>
 
-        <div class="fixed bottom-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-t border-slate-200 p-4 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
-            <div class="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
-                <div class="text-sm text-slate-600 font-medium hidden md:flex items-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-500 mr-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" /></svg>
-                    Pastikan seluruh 28 kombinasi (A vs B) telah terisi agar nilai CR dapat dihitung.
-                </div>
-                <button type="submit" class="btn bg-blue-600 hover:bg-blue-700 text-white border-none shadow-lg px-8 w-full md:w-auto">
-                    Simpan & Hitung Konsistensi (CR)
-                </button>
-            </div>
+        <!-- Submit Button -->
+        <div class="flex justify-end">
+            <button type="submit" class="btn border-none bg-gradient-to-r from-[#1d5faf] to-[#2476db] hover:from-[#154784] hover:to-[#1d5faf] text-white font-bold px-8 py-3 rounded-2xl shadow-xl hover:shadow-2xl transition transform active:scale-95 text-xs">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                Simpan Matriks Penilaian AHP
+            </button>
         </div>
     </form>
+
 </div>
 {% endblock content %}

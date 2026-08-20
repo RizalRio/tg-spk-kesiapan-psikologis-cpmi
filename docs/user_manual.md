@@ -53,6 +53,9 @@ Dokumen ini berisi petunjuk langkah demi langkah bagi pengguna dengan peran **Pa
 | CPMI-001 | Budi Santoso | Laki-laki | 4.50 | 4.20 | 4.80 | 4.00 | 3.50 | 4.10 | 4.60 | 4.30 |
 | CPMI-002 | Siti Aminah | Perempuan | 3.20 | 3.10 | 3.00 | 2.80 | 3.40 | 3.00 | 3.10 | 2.90 |
 
+> 💡 **Berkas Contoh Data Dummy Pengujian**:
+> Untuk menguji proses import, gunakan berkas siap pakai **[`sample_data_cpmi.csv`](file:///d:/projects/tg-skripsi-cpmi/sample_data_cpmi.csv)** atau **[`sample_data_cpmi.xlsx`](file:///d:/projects/tg-skripsi-cpmi/sample_data_cpmi.xlsx)** yang berada di root direktori proyek (berisi 15 kandidat CPMI `PMI-006` s.d. `PMI-020` dengan variasi skor kriteria).
+
 4. Klik **Proses Import Data**. Sistem akan secara otomatis meng-update data CPMI beserta 8 nilai kriteria masing-masing kandidat.
 
 ### C. Agregasi Bobot Pakar AHP

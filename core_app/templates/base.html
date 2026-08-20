@@ -4,10 +4,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistem SPK CPMI</title>
+    <title>Sistem SPK CPMI AHP-TOPSIS</title>
     {% tailwind_css %}
     
+    <!-- KaTeX CDN for mathematical formulas -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: inline}]});"></script>
+
+    
     <style>
+        :root {
+            --color-regal-navy-950: #05111f;
+            --color-oxford-navy-900: #09172a;
+            --color-oxford-navy-950: #06101e;
+            --color-prussian-blue-500: #2476db;
+            --color-prussian-blue-600: #1d5faf;
+            --color-powder-blue-200: #bccddc;
+            --color-mint-cream-500: #6a9e61;
+        }
+
         @keyframes fadeInDown {
             from { opacity: 0; transform: translateY(-20px); }
             to { opacity: 1; transform: translateY(0); }
@@ -17,53 +34,70 @@
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-900 font-sans antialiased">
+<body class="bg-[#eef2f6] text-slate-900 font-sans antialiased selection:bg-[#2476db] selection:text-white">
     
     <div class="drawer lg:drawer-open">
         <input id="admin-sidebar" type="checkbox" class="drawer-toggle" />
         
-        <div class="drawer-content flex flex-col min-h-screen relative">
+        <div class="drawer-content flex flex-col min-h-screen relative bg-[#eef2f6]">
             
-            <div class="w-full navbar bg-white shadow-sm border-b border-slate-300 px-4 z-10 sticky top-0">
+            <!-- TOPBAR NAVBAR -->
+            <header class="w-full navbar bg-white/90 backdrop-blur-md shadow-xs border-b border-[#bccddc]/50 px-4 z-30 sticky top-0">
                 <div class="flex-none lg:hidden">
-                    <label for="admin-sidebar" aria-label="open sidebar" class="btn btn-square btn-ghost text-blue-900">
+                    <label for="admin-sidebar" aria-label="open sidebar" class="btn btn-square btn-ghost text-[#07182c]">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block w-6 h-6 stroke-current"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
                     </label>
                 </div>
                 
-                <div class="flex-1 px-2 mx-2 font-bold text-slate-800 hidden lg:block">
-                    Portal Kesiapan Psikologis
+                <div class="flex-1 px-2 mx-2 font-bold text-[#07182c] hidden lg:flex items-center gap-3 text-sm">
+                    <span class="bg-[#e9f1fb] text-[#1d5faf] px-3 py-1 rounded-full border border-[#a7c8f1]/50 font-extrabold text-xs">
+                        Portal Kesiapan Psikologis CPMI
+                    </span>
+                    <span class="text-slate-400 font-normal">|</span>
+                    <span class="text-slate-500 text-xs font-medium">Metode Hybrid AHP - TOPSIS</span>
                 </div>
                 
-                <div class="flex-none gap-2">
+                <div class="flex-none gap-3">
                     {% if user.is_authenticated %}
+                    <!-- User Profile Dropdown Card -->
                     <div class="dropdown dropdown-end">
-                        <label tabindex="0" class="btn btn-ghost btn-circle avatar bg-blue-100 border border-blue-200 hover:bg-blue-200 transition">
-                            <div class="text-blue-900 font-extrabold text-lg">
+                        <label tabindex="0" class="btn btn-ghost flex items-center gap-3 px-3 py-1.5 rounded-2xl border border-[#bccddc]/60 hover:bg-[#eaf1fb] transition">
+                            <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#154784] to-[#2476db] text-white flex items-center justify-center font-black text-sm shadow-sm">
                                 {{ user.username|make_list|first|upper }}
                             </div>
+                            <div class="text-left hidden sm:block">
+                                <div class="text-xs font-bold text-[#07182c] leading-tight">{{ user.nama_lengkap|default:user.username }}</div>
+                                <div class="text-[10px] font-extrabold text-[#2476db] uppercase tracking-wider">{{ user.role }}</div>
+                            </div>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
                         </label>
-                        <ul tabindex="0" class="mt-3 z-[1] p-2 shadow-lg border border-slate-200 menu menu-sm dropdown-content bg-white rounded-box w-52">
-                            <li class="menu-title px-4 py-2">
-                                <span class="text-xs text-slate-500 uppercase tracking-wider font-bold">Akses: {{ user.role }}</span>
-                                <span class="font-bold text-slate-800">{{ user.nama_lengkap|default:user.username }}</span>
+                        <ul tabindex="0" class="mt-3 z-[50] p-2 shadow-2xl border border-[#bccddc] menu menu-sm dropdown-content bg-white rounded-2xl w-60 space-y-1">
+                            <li class="px-4 py-2 border-b border-slate-100">
+                                <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Terautentikasi Sebagai</span>
+                                <span class="font-extrabold text-sm text-[#07182c] block">{{ user.nama_lengkap|default:user.username }}</span>
+                                <span class="badge bg-[#e9f1fb] text-[#1d5faf] border-[#a7c8f1] font-bold text-[10px] mt-1">{{ user.role }}</span>
                             </li>
-                            <div class="divider my-0"></div>
-                            <li><a href="{% url 'logout' %}" class="text-red-700 font-bold hover:bg-red-50 mt-2">Logout Sistem</a></li>
+                            <li>
+                                <a href="{% url 'logout' %}" class="text-rose-700 font-bold hover:bg-rose-50 rounded-xl mt-1 py-2.5">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
+                                    Logout Sistem
+                                </a>
+                            </li>
                         </ul>
                     </div>
                     {% endif %}
                 </div>
-            </div>
+            </header>
 
+            <!-- TOAST MESSAGES -->
             {% if messages %}
-            <div class="toast toast-top toast-end z-[100] mt-16 md:mt-2" id="toast-container">
+            <div class="toast toast-top toast-end z-[100] mt-16 md:mt-4" id="toast-container">
                 {% for message in messages %}
-                    <div class="alert shadow-lg text-white animate-fade-in-down mb-2 flex items-start gap-3
-                        {% if message.tags == 'success' %} bg-emerald-600 border-none
+                    <div class="alert shadow-2xl text-white animate-fade-in-down mb-2 flex items-start gap-3 rounded-2xl
+                        {% if message.tags == 'success' %} bg-[#6a9e61] border-none
                         {% elif message.tags == 'error' %} bg-rose-600 border-none
                         {% elif message.tags == 'warning' %} bg-amber-600 border-none
-                        {% else %} bg-blue-600 border-none {% endif %}" 
+                        {% else %} bg-[#2476db] border-none {% endif %}" 
                         role="alert">
                         
                         <div>
@@ -86,7 +120,7 @@
                         </div>
                         
                         <div class="flex-none">
-                            <button onclick="this.parentElement.parentElement.remove()" class="btn btn-sm btn-ghost btn-circle text-white hover:bg-white/20">
+                            <button onclick="this.parentElement.parentElement.remove()" class="btn btn-xs btn-ghost btn-circle text-white hover:bg-white/20">
                                 ✕
                             </button>
                         </div>
@@ -102,101 +136,125 @@
                             toastContainer.style.transition = "opacity 0.5s ease, transform 0.5s ease";
                             toastContainer.style.opacity = "0";
                             toastContainer.style.transform = "translateY(-10px)";
-                            
-                            setTimeout(() => {
-                                toastContainer.remove();
-                            }, 500);
+                            setTimeout(() => { toastContainer.remove(); }, 500);
                         }, 4000);
                     }
                 });
             </script>
             {% endif %}
+
+            <!-- MAIN CONTENT AREA -->
             <main class="flex-1 p-4 md:p-8 overflow-y-auto">
                 {% block content %}
                 {% endblock content %}
             </main>
             
-            <footer class="footer footer-center p-4 bg-white text-slate-500 font-medium border-t border-slate-300 text-sm mt-auto">
-                <aside>
-                    <p>Copyright © {% now "Y" %} - Universitas Mercu Buana Yogyakarta</p>
-                </aside>
+            <!-- FOOTER -->
+            <footer class="p-4 bg-white border-t border-[#bccddc]/50 text-slate-500 font-medium text-xs text-center mt-auto">
+                <p>Copyright © {% now "Y" %} - Universitas Mercu Buana Yogyakarta | <span class="font-bold text-[#154784]">SPK CPMI AHP-TOPSIS</span></p>
             </footer>
         </div> 
         
-        <div class="drawer-side z-40 shadow-xl">
+        <!-- SIDEBAR NAV (OXFORD & REGAL NAVY PALETTE) -->
+        <div class="drawer-side z-40 shadow-2xl">
             <label for="admin-sidebar" aria-label="close sidebar" class="drawer-overlay"></label> 
-            <div class="menu p-4 w-64 min-h-full bg-blue-900 text-slate-100">
+            <div class="menu p-4 w-72 min-h-full bg-gradient-to-b from-[#09172a] via-[#07182c] to-[#05111f] text-slate-100 flex flex-col justify-between">
                 
-                <div class="flex items-center gap-3 px-2 mb-6 mt-2">
-                    <div class="bg-gradient-to-br from-blue-400 to-blue-600 p-2 rounded-lg text-white shadow">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+                <div>
+                    <!-- Brand Section -->
+                    <div class="flex items-center gap-3 px-3 py-4 mb-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md">
+                        <div class="bg-gradient-to-br from-[#2476db] to-[#154784] p-2.5 rounded-xl text-white shadow-md">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+                        </div>
+                        <div>
+                            <span class="text-lg font-black text-white tracking-wide block leading-none">SPK CPMI</span>
+                            <span class="text-[11px] text-[#7badea] font-medium mt-1 block">Panel Sistem AHP-TOPSIS</span>
+                        </div>
                     </div>
-                    <div>
-                        <span class="text-xl font-extrabold text-white tracking-wide block">SPK CPMI</span>
-                        <span class="text-xs text-blue-200 font-medium">Panel Sistem</span>
-                    </div>
+
+                    <!-- Navigation Items -->
+                    <ul class="space-y-1.5 text-xs font-semibold">
+                        {% if user.role == 'Admin' %}
+                        <li class="menu-title text-[#7badea] text-[10px] font-extrabold tracking-widest uppercase mb-1 px-3">Utama</li>
+                        <li>
+                            <a href="{% url 'dashboard_admin' %}" class="px-3 py-2.5 rounded-xl hover:bg-[#154784] hover:text-white transition flex items-center gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#5092e2]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
+                                Dasbor Utama
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'import_cpmi' %}" class="px-3 py-2.5 rounded-xl hover:bg-[#154784] hover:text-white transition flex items-center gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#5092e2]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+                                Manajemen Data CPMI
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'user_management' %}" class="px-3 py-2.5 rounded-xl hover:bg-[#154784] hover:text-white transition flex items-center gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#5092e2]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+                                Manajemen Pengguna
+                            </a>
+                        </li>
+                        
+                        <div class="divider bg-[#789aba]/20 h-px my-3"></div>
+                        
+                        <li class="menu-title text-[#7badea] text-[10px] font-extrabold tracking-widest uppercase mb-1 px-3">Komputasi Algoritma</li>
+                        <li>
+                            <a href="{% url 'agregasi_ahp' %}" class="px-3 py-2.5 rounded-xl hover:bg-[#154784] hover:text-white transition flex items-center gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#5092e2]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+                                Agregasi Bobot Pakar
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'eksekusi_topsis' %}" class="px-3 py-2.5 rounded-xl hover:bg-[#154784] hover:text-white transition flex items-center gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#5092e2]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" /></svg>
+                                Proses Pemilihan TOPSIS
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'hasil_topsis' %}" class="px-3 py-2.5 rounded-xl hover:bg-[#154784] hover:text-white transition flex items-center gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#5092e2]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                Hasil & Laporan
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'analisis_sensitivitas' %}" class="px-3 py-2.5 rounded-xl hover:bg-[#154784] hover:text-white transition flex items-center gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#5092e2]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" /></svg>
+                                Analisis Sensitivitas
+                            </a>
+                        </li>
+
+                        <div class="divider bg-[#789aba]/20 h-px my-3"></div>
+
+                        <li class="menu-title text-[#7badea] text-[10px] font-extrabold tracking-widest uppercase mb-1 px-3">Tindak Lanjut</li>
+                        <li>
+                            <a href="{% url 'rekomendasi_intervensi' %}" class="px-3 py-2.5 rounded-xl hover:bg-[#154784] hover:text-white transition flex items-center gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#5092e2]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>
+                                Rekomendasi Intervensi
+                            </a>
+                        </li>
+
+                        {% elif user.role == 'Pakar' %}
+                        <li class="menu-title text-[#7badea] text-[10px] font-extrabold tracking-widest uppercase mb-1 px-3">Evaluasi Pakar</li>
+                        <li>
+                            <a href="{% url 'dashboard_pakar' %}" class="px-3 py-2.5 rounded-xl hover:bg-[#154784] hover:text-white transition flex items-center gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#5092e2]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                                Penilaian AHP
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
                 </div>
 
-                <ul class="space-y-1">
-                    {% if user.role == 'Admin' %}
-                    <li class="menu-title text-blue-200 text-xs font-extrabold tracking-widest uppercase mb-2">Utama</li>
-                    <li>
-                        <a href="{% url 'dashboard_admin' %}" class="hover:bg-blue-800 hover:text-white font-medium">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
-                            Ringkasan Dasbor
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{% url 'import_cpmi' %}" class="hover:bg-blue-800 hover:text-white font-medium">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
-                            Manajemen Data CPMI
-                        </a>
-                    </li>
-                    
-                    <div class="divider bg-blue-700/50 h-px my-4"></div>
-                    
-                    <li class="menu-title text-blue-200 text-xs font-extrabold tracking-widest uppercase mb-2">Komputasi Algoritma</li>
-                    <li>
-                        <a href="{% url 'agregasi_ahp' %}" class="hover:bg-blue-800 hover:text-white font-medium">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
-                            Agregasi Bobot Pakar
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{% url 'eksekusi_topsis' %}" class="hover:bg-blue-800 hover:text-white font-medium">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" /></svg>
-                            Proses Pemilihan
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{% url 'hasil_topsis' %}" class="hover:bg-blue-800 hover:text-white font-medium">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                            Hasil & Cetak Laporan
-                        </a>
-                    </li>
-
-                    <div class="divider bg-blue-700/50 h-px my-4"></div>
-
-                    <li class="menu-title text-blue-200 text-xs font-extrabold tracking-widest uppercase mb-2">Tindak Lanjut</li>
-                    <li>
-                        <a href="{% url 'rekomendasi_intervensi' %}" class="hover:bg-blue-800 hover:text-white font-medium">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>
-                            Rekomendasi Intervensi
-                        </a>
-                    </li>
-
-                    {% elif user.role == 'Pakar' %}
-                    <li class="menu-title text-blue-200 text-xs font-extrabold tracking-widest uppercase mb-2">Evaluasi</li>
-                    <li>
-                        <a href="{% url 'dashboard_pakar' %}" class="hover:bg-blue-800 hover:text-white font-medium">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
-                            Penilaian AHP
-                        </a>
-                    </li>
-                    {% endif %}
-                </ul>
+                <!-- Bottom User Card in Sidebar -->
+                <div class="pt-4 border-t border-white/10 mt-6 flex items-center justify-between text-xs text-[#bccddc]">
+                    <div class="flex items-center gap-2">
+                        <div class="w-2 h-2 rounded-full bg-[#6a9e61] animate-ping"></div>
+                        <span class="font-medium">System Active</span>
+                    </div>
+                    <span class="font-mono text-[10px] text-[#789aba]">AHP-TOPSIS v2</span>
+                </div>
             </div>
         </div>
     </div>
 </body>
-</html> 
+</html>

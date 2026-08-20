@@ -132,3 +132,27 @@ Bagi kandidat dengan status **Cukup Siap** atau **Perlu Pelatihan Khusus**, sist
 | **C6** | Kemandirian | Pelatihan Kemandirian & *Problem Solving* |
 | **C7** | Ketahanan Mental | Penguatan Resiliensi & Ketahanan Mental |
 | **C8** | Komunikasi Interpersonal | Pelatihan Komunikasi Asertif |
+
+---
+
+## 4. Analisis Sensitivitas (Sensitivity Analysis)
+
+Analisis Sensitivitas dilakukan untuk menguji tingkat kestabilitas dan ketahanan (*robustness*) perankingan TOPSIS apabila terjadi fluktuasi/variasi pada bobot kriteria AHP.
+
+### A. Re-normalisasi Bobot Proporsional
+Jika bobot kriteria target $C_k$ diubah sebesar persentase $\Delta$ ($w_k \to w'_k$), maka bobot kriteria lainnya ($j \neq k$) dihitung ulang secara proporsional agar total sum tetap 1.0:
+$$w'_j = w_j \times \left( \frac{1 - w'_k}{1 - w_k} \right) \quad (\text{untuk } j \neq k)$$
+$$\sum_{j=1}^n w'_j = 1.0$$
+
+### B. Koefisien Korelasi Peringkat Spearman ($\rho$)
+Kestabilan perankingan antara skenario dasar (*Base*) dan skenario variasi diukur menggunakan Korelasi Spearman ($\rho$):
+$$\rho = 1 - \frac{6 \sum_{i=1}^m d_i^2}{m(m^2 - 1)}$$
+dimana $d_i$ adalah selisih peringkat kandidat ke-$i$ antara skenario *Base* dan skenario variasi.
+
+| Rentang Nilai $\rho$ | Status Stabilitas Perankingan |
+| :---: | :--- |
+| **$\rho \ge 0.95$** | **Sangat Stabil** (Perankingan tidak terpengaruh variasi bobot) |
+| **$0.80 \le \rho < 0.95$** | **Stabil** (Hanya terjadi pergeseran kecil pada kandidat dengan $CC_i$ yang berdekatan) |
+| **$0.65 \le \rho < 0.80$** | **Cukup Modifikasi** (Terjadi pergeseran peringkat beberapa kandidat) |
+| **$\rho < 0.65$** | **Sensitif / Berubah** (Perankingan sangat peka terhadap bobot kriteria ini) |
+

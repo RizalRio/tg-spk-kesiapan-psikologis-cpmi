@@ -21,6 +21,7 @@ Seluruh route didefinisikan pada file [core_app/urls.py](file:///d:/projects/tg-
 | `/admin-dashboard/hasil-perangkingan/`| `hasil_topsis` | `hasil_topsis_view` | Admin | GET |
 | `/admin-dashboard/cetak-laporan-csv/`| `export_csv` | `export_csv_view` | Admin | GET |
 | `/admin-dashboard/rekomendasi-intervensi/`| `rekomendasi_intervensi`| `rekomendasi_intervensi_view` | Admin | GET |
+| `/admin-dashboard/analisis-sensitivitas/`| `analisis_sensitivitas` | `analisis_sensitivitas_view` | Admin | GET |
 
 ---
 

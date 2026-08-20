@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Kesiapan CPMI - {{ cpmi.kode_cpmi }}</title>
+    
+    <!-- Tailwind CSS CDN for Print Styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #ffffff !important; padding: 0 !important; color: #000000 !important; }
+            .print-page { box-shadow: none !important; border: none !important; padding: 0 !important; }
+            @page { size: A4; margin: 1.5cm; }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 font-sans text-slate-900 p-4 md:p-8 antialiased">
+
+    <!-- FLOATING PRINT CONTROLS (HIDDEN ON PRINT) -->
+    <div class="max-w-4xl mx-auto mb-6 flex items-center justify-between no-print bg-white p-4 rounded-2xl shadow-md border border-slate-200">
+        <div class="flex items-center gap-2 text-xs font-bold text-slate-600">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <span>Pratinjau Cetak Lembar Hasil Evaluasi Kesiapan CPMI</span>
+        </div>
+        <div class="flex items-center gap-3">
+            <button onclick="window.close()" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition">
+                Tutup
+            </button>
+            <button onclick="window.print()" class="px-5 py-2.5 bg-gradient-to-r from-blue-700 to-blue-600 text-white font-extrabold text-xs rounded-xl shadow-lg hover:shadow-xl transition flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+                Cetak / Simpan PDF
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN PRINT DOCUMENT PAGE (A4 PAPER SIMULATION) -->
+    <div class="max-w-4xl mx-auto bg-white p-8 md:p-12 rounded-3xl shadow-xl border border-slate-200 print-page space-y-6">
+        
+        <!-- INSTITUTION KOP HEADER -->
+        <div class="border-b-2 border-slate-900 pb-4 text-center space-y-1">
+            <h2 class="text-xs font-extrabold tracking-widest uppercase text-slate-500">UNIVERSITAS MERCU BUANA YOGYAKARTA</h2>
+            <h1 class="text-lg font-black text-slate-900 uppercase tracking-tight">PERUSAHAAN PENEMPATAN PEKERJA MIGRAN INDONESIA (P3MI)</h1>
+            <p class="text-[11px] text-slate-500 font-medium">Sistem Pendukung Keputusan Kesiapan Psikologis CPMI Berbasis AHP-TOPSIS</p>
+            <div class="text-[10px] text-slate-400 font-mono pt-1">Ref No: SKP/CPMI/{% now "Y" %}/{{ cpmi.id }}</div>
+        </div>
+
+        <!-- DOCUMENT TITLE -->
+        <div class="text-center py-2 bg-slate-50 rounded-xl border border-slate-200">
+            <h3 class="text-sm font-black text-slate-900 uppercase tracking-wider">LEMBAR HASIL EVALUASI KESIAPAN PSIKOLOGIS CPMI</h3>
+        </div>
+
+        <!-- CANDIDATE PROFILE CARD -->
+        <div class="grid grid-cols-2 gap-4 text-xs p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <div>
+                <span class="text-slate-400 font-bold uppercase text-[10px] block">Kode CPMI</span>
+                <span class="font-mono font-black text-blue-900 text-sm">{{ cpmi.kode_cpmi }}</span>
+            </div>
+            <div>
+                <span class="text-slate-400 font-bold uppercase text-[10px] block">Nama Lengkap</span>
+                <span class="font-extrabold text-slate-900 text-sm">{{ cpmi.nama_lengkap }}</span>
+            </div>
+            <div>
+                <span class="text-slate-400 font-bold uppercase text-[10px] block">Jenis Kelamin</span>
+                <span class="font-bold text-slate-800">{% if cpmi.jenis_kelamin == 'L' %}Laki-laki{% else %}Perempuan{% endif %}</span>
+            </div>
+            <div>
+                <span class="text-slate-400 font-bold uppercase text-[10px] block">Tanggal Evaluation</span>
+                <span class="font-bold text-slate-800">{% now "d F Y" %}</span>
+            </div>
+        </div>
+
+        <!-- CRITERIA SCORES TABLE -->
+        <div class="space-y-2">
+            <h4 class="text-xs font-black uppercase tracking-wider text-slate-700">1. Hasil Penilaian 8 Kriteria Psikologis</h4>
+            <table class="w-full text-left text-xs border border-slate-300 rounded-xl overflow-hidden">
+                <thead>
+                    <tr class="bg-slate-800 text-white text-[11px] uppercase">
+                        <th class="p-2.5 border-b border-slate-300">Kode</th>
+                        <th class="p-2.5 border-b border-slate-300">Nama Kriteria Psikologis</th>
+                        <th class="p-2.5 border-b border-slate-300 text-center">Skor Mentah (1.00 - 5.00)</th>
+                        <th class="p-2.5 border-b border-slate-300 text-center">Evaluasi Kriteria</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 font-medium text-slate-800">
+                    {% for skor in skor_list %}
+                    <tr>
+                        <td class="p-2.5 font-bold font-mono text-blue-900">{{ skor.id_kriteria.kode_kriteria }}</td>
+                        <td class="p-2.5 font-bold">{{ skor.id_kriteria.nama_kriteria }}</td>
+                        <td class="p-2.5 text-center font-mono font-bold">{{ skor.nilai|floatformat:2 }}</td>
+                        <td class="p-2.5 text-center">
+                            {% if skor.nilai >= 4.0 %}
+                                <span class="text-emerald-700 font-bold">Sangat Baik</span>
+                            {% elif skor.nilai >= 3.5 %}
+                                <span class="text-blue-700 font-bold">Baik / Cukup</span>
+                            {% else %}
+                                <span class="text-rose-600 font-bold">Perlu Perhatian (&lt; 3.5)</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- TOPSIS RESULTS SUMMARY BOX -->
+        <div class="space-y-2">
+            <h4 class="text-xs font-black uppercase tracking-wider text-slate-700">2. Hasil Komputasi Algoritma TOPSIS</h4>
+            <div class="p-4 rounded-2xl border-2 border-slate-900 bg-slate-50 grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                <div>
+                    <span class="text-[10px] font-bold uppercase text-slate-500 block">Jarak D<sup>+</sup></span>
+                    <span class="font-mono font-bold text-slate-800 text-sm">{{ hasil.jarak_positif|floatformat:4 }}</span>
+                </div>
+                <div>
+                    <span class="text-[10px] font-bold uppercase text-slate-500 block">Jarak D<sup>-</sup></span>
+                    <span class="font-mono font-bold text-slate-800 text-sm">{{ hasil.jarak_negatif|floatformat:4 }}</span>
+                </div>
+                <div>
+                    <span class="text-[10px] font-bold uppercase text-slate-500 block">Preferensi (CC<sub>i</sub>)</span>
+                    <span class="font-mono font-black text-blue-900 text-base">{{ hasil.nilai_preferensi|floatformat:4 }}</span>
+                </div>
+                <div>
+                    <span class="text-[10px] font-bold uppercase text-slate-500 block">Peringkat Kelayakan</span>
+                    <span class="font-black text-slate-900 text-base">#{{ hasil.peringkat }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- FINAL READINESS STATUS BANNER -->
+        <div class="p-4 rounded-2xl text-center border-2 
+            {% if hasil.status_kesiapan == 'Siap' %} bg-emerald-50 border-emerald-600 text-emerald-950
+            {% elif hasil.status_kesiapan == 'Cukup Siap' %} bg-amber-50 border-amber-600 text-amber-950
+            {% else %} bg-rose-50 border-rose-600 text-rose-950 {% endif %} space-y-1">
+            <span class="text-[10px] font-extrabold uppercase tracking-widest block">STATUS KESIAPAN PSIKOLOGIS CPMI:</span>
+            <div class="text-xl font-black uppercase tracking-wide">
+                {{ hasil.status_kesiapan }}
+            </div>
+            <p class="text-xs font-medium">
+                {% if hasil.status_kesiapan == 'Siap' %}
+                    Kandidat dinyatakan <b>SIAP</b> dan memenuhi seluruh ambang batas kesiapan psikologis untuk ditempatkan.
+                {% elif hasil.status_kesiapan == 'Cukup Siap' %}
+                    Kandidat dinyatakan <b>CUKUP SIAP</b>, namun direkomendasikan mengikuti pembekalan singkat pada kriteria tertentu.
+                {% else %}
+                    Kandidat dinyatakan <b>MEMERLUKAN PELATIHAN KHUSUS</b> sebelum diizinkan dalam proses penempatan.
+                {% endif %}
+            </p>
+        </div>
+
+        <!-- RECOMMENDED INTERVENTION SECTION -->
+        {% if kelemahan_list %}
+        <div class="space-y-2">
+            <h4 class="text-xs font-black uppercase tracking-wider text-rose-700">3. Rekomendasi Program Intervensi Psikologis</h4>
+            <div class="space-y-2">
+                {% for item in kelemahan_list %}
+                <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200 text-xs flex items-center justify-between">
+                    <div>
+                        <span class="font-bold text-rose-900 block">{{ item.kode }} - {{ item.nama }} (Skor: {{ item.skor|floatformat:2 }})</span>
+                        <span class="text-blue-900 font-semibold">Modul: {{ item.program }}</span>
+                    </div>
+                    <span class="text-[10px] font-bold uppercase text-rose-600 bg-rose-100 px-2 py-0.5 rounded">Wajib Diikuti</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- SIGNATURE APPROVAL BOX -->
+        <div class="pt-8 border-t border-slate-300 flex justify-end text-center text-xs">
+            <div class="w-64 space-y-16">
+                <div>
+                    <p class="text-slate-500 font-medium">Yogyakarta, {% now "d F Y" %}</p>
+                    <p class="font-bold text-slate-800">Pakar Psikolog / Penanggung Jawab P3MI</p>
+                </div>
+                <div>
+                    <p class="font-black text-slate-900 underline">( .................................................... )</p>
+                    <p class="text-[10px] text-slate-400 font-mono mt-0.5">SIP/NIP: ....................................</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>
